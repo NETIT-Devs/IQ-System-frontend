@@ -12,6 +12,8 @@ import {
   Layers,
   Edit,
   AlertCircle,
+  CheckCircle2,
+  CreditCard,
 } from "lucide-react";
 import {
   getQuotationById,
@@ -87,6 +89,7 @@ export default function QuotationDetails({
   activeId: propActiveId = null,
   onClose,
   onEdit,
+  onUpdate,
 }) {
   const [quotation, setQuotation] = useState(propQuotation);
   const [companyDetails, setCompanyDetails] = useState({});
@@ -97,6 +100,7 @@ export default function QuotationDetails({
   const [error, setError] = useState("");
 
   const authUser = getAuthenticatedUser();
+  const currentUserId = authUser?.user_id || authUser?.id;
   const isSuperAdmin =
     String(authUser?.role || "").trim().toLowerCase() === "super admin" ||
     authUser?.role === "super_admin";
@@ -104,7 +108,25 @@ export default function QuotationDetails({
 
   useEffect(() => {
     if (propQuotation) {
-      setQuotation(propQuotation);
+      let q = propQuotation;
+      try {
+        const rawAdvances = localStorage.getItem("iq_quotation_advances");
+        if (rawAdvances) {
+          const advMap = JSON.parse(rawAdvances);
+          const val = Number(
+            advMap[String(q.quotation_id)] ??
+            advMap[String(q.quotation_number)] ??
+            advMap[String(q.id)] ??
+            0
+          );
+          if (val > 0 && !q.advance_price) {
+            q = { ...q, advance_price: val, advance_amount: val };
+          }
+        }
+      } catch {
+        // ignore
+      }
+      setQuotation(q);
     }
   }, [propQuotation]);
 
@@ -131,7 +153,25 @@ export default function QuotationDetails({
 
           if (isMounted) {
             if (quotationResult.value) {
-              setQuotation(quotationResult.value);
+              let fetched = quotationResult.value;
+              try {
+                const rawAdvances = localStorage.getItem("iq_quotation_advances");
+                if (rawAdvances) {
+                  const advMap = JSON.parse(rawAdvances);
+                  const val = Number(
+                    advMap[String(fetched.quotation_id)] ??
+                    advMap[String(fetched.quotation_number)] ??
+                    advMap[String(fetched.id)] ??
+                    0
+                  );
+                  if (val > 0 && !fetched.advance_price) {
+                    fetched = { ...fetched, advance_price: val, advance_amount: val };
+                  }
+                }
+              } catch {
+                // ignore
+              }
+              setQuotation(fetched);
             }
             if (companyResult.status === "fulfilled") {
               setCompanyDetails(companyResult.value);
@@ -290,6 +330,16 @@ export default function QuotationDetails({
   const items = Array.isArray(quotation?.items) ? quotation.items : [];
   const currentCustStatus = quotation?.customer_status || "Not Sent";
 
+  const advancePrice = Number(
+    quotation?.advance_price ??
+    quotation?.advance_amount ??
+    quotation?.advancePrice ??
+    quotation?.advanceAmount ??
+    0
+  );
+  const grandTotal = Number(quotation?.total_amount || 0);
+  const remainingBalance = Math.max(0, grandTotal - advancePrice);
+
   return (
     <div className="qd-overlay">
       <div className="qd-card">
@@ -300,7 +350,25 @@ export default function QuotationDetails({
               <FileText size={24} />
             </div>
             <div className="qd-header-title">
-              <h2>{quotation?.quotation_number || "Quotation Details"}</h2>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                <h2>{quotation?.quotation_number || "Quotation Details"}</h2>
+                {Boolean(quotation?.is_invoiced || quotation?.is_work_completed || quotation?.work_completed) && (
+                  <span
+                    className="work-completed-tick"
+                    title="Invoice Created"
+                    aria-label="Invoice Created"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#16a34a",
+                      lineHeight: 1,
+                    }}
+                  >
+                    <CheckCircle2 size={20} strokeWidth={2.4} />
+                  </span>
+                )}
+              </div>
               <p className="qd-header-subtitle">
                 Created on {formatDate(quotation?.created_at || quotation?.quotation_date)} • System Status: <strong>{getDetailsStatus(quotation)}</strong> • Created By: <strong>{getCreatorDisplay(quotation)}</strong>
               </p>
@@ -363,6 +431,15 @@ export default function QuotationDetails({
                     {formatMoney(quotation.total_amount, currency)}
                   </div>
                 </div>
+
+                {advancePrice > 0 && (
+                  <div className="qd-overview-card">
+                    <div className="qd-overview-label">Advance Price</div>
+                    <div className="qd-overview-value" style={{ color: "#16a34a" }}>
+                      {formatMoney(advancePrice, currency)}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Customer & Project Info Grid */}
@@ -602,8 +679,53 @@ export default function QuotationDetails({
                           {formatMoney(quotation.total_amount, currency)}
                         </td>
                       </tr>
+                      {advancePrice > 0 && (
+                        <tr className="qd-advance-price-row">
+                          <td className="qd-totals-label" style={{ color: "#16a34a", fontWeight: 700 }}>
+                            Advance Price:
+                          </td>
+                          <td className="qd-totals-value" style={{ color: "#16a34a", fontWeight: 800 }}>
+                            {formatMoney(advancePrice, currency)}
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
+
+                  {/* Payment Stage */}
+                  {advancePrice > 0 && (
+                    <div className="qd-payment-stage-wrapper">
+                      <div className="qd-payment-stage-header">
+                        <CreditCard size={15} style={{ color: "#2563eb", flexShrink: 0 }} />
+                        <span>Payment Stage</span>
+                      </div>
+                      <div className="qd-payment-stage-card">
+                        <div className="qd-payment-stage-badge-row">
+                          <span className="qd-payment-stage-badge">
+                            Advance Payment
+                          </span>
+                        </div>
+                        <div className="qd-payment-stage-display">
+                          <span className="qd-payment-stage-display-label">
+                            Advance to Pay:
+                          </span>
+                          <span className="qd-payment-stage-display-val">
+                            {formatMoney(advancePrice, currency)}
+                          </span>
+                        </div>
+                        {remainingBalance > 0 && (
+                          <div className="qd-payment-stage-display" style={{ marginTop: "6px" }}>
+                            <span className="qd-payment-stage-display-label">
+                              Remaining Balance:
+                            </span>
+                            <span className="qd-payment-stage-display-val" style={{ color: "#2563eb" }}>
+                              {formatMoney(remainingBalance, currency)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </>

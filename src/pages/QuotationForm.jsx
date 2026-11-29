@@ -1625,13 +1625,35 @@ export default function QuotationForm({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   autoComplete="off"
                   className={`qf-input ${fieldErrors.client_phone ? "qf-input-error" : ""}`}
                   placeholder="e.g. +94 77 123 4567"
                   value={formData.phone}
                   required
+                  onKeyDown={(e) => {
+                    if (
+                      !/^\d$/.test(e.key) &&
+                      ![
+                        "Backspace",
+                        "Delete",
+                        "ArrowLeft",
+                        "ArrowRight",
+                        "ArrowUp",
+                        "ArrowDown",
+                        "Tab",
+                        "Enter",
+                        "Home",
+                        "End",
+                      ].includes(e.key) &&
+                      !e.ctrlKey &&
+                      !e.metaKey
+                    ) {
+                      e.preventDefault();
+                    }
+                  }}
                   onChange={(e) => {
-                    const newPhone = e.target.value;
+                    const newPhone = e.target.value.replace(/\D/g, "");
                     updateField("phone", newPhone);
                     if (!initialData?.quotation_id) {
                       updateField("customer_id", "");
@@ -2298,11 +2320,10 @@ export default function QuotationForm({
                     Advance to Pay:
                   </span>
                   <span
-                    className={`qf-payment-stage-display-val ${
-                      isAdvanceExceeded
+                    className={`qf-payment-stage-display-val ${isAdvanceExceeded
                         ? "exceeded"
                         : Number(formData.advance_price) > 0 ? "" : "empty"
-                    }`}
+                      }`}
                     style={isAdvanceExceeded ? { color: "#dc2626" } : undefined}
                   >
                     {Number(formData.advance_price) > 0

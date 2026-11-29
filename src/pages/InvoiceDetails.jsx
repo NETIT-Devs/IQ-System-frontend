@@ -3,6 +3,7 @@ import {
   X,
   Download,
   CreditCard,
+  CheckCircle2,
 } from "lucide-react";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import { getInvoiceById } from "../services/invoiceService";
@@ -118,8 +119,30 @@ export default function InvoiceDetails({
       >
         {/* Top Action Bar */}
         <div className="inv-view-toolbar no-print">
-          <div className="inv-toolbar-left">
+          <div className="inv-toolbar-left" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <span className="inv-view-id">{invNum}</span>
+            {Boolean(
+              currentInvoice?.is_fully_paid ||
+              status.toLowerCase() === "paid" ||
+              (Number(currentInvoice?.total_amount || 0) > 0 &&
+                Number(currentInvoice?.balance_due ?? 0) <= 0 &&
+                Number(currentInvoice?.amount_paid || 0) >= Number(currentInvoice?.total_amount || 0))
+            ) && (
+                <span
+                  className="invoice-paid-tick"
+                  title="Payment Complete (Fully Paid)"
+                  aria-label="Payment Complete (Fully Paid)"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#16a34a",
+                    lineHeight: 1,
+                  }}
+                >
+                  <CheckCircle2 size={18} strokeWidth={2.4} />
+                </span>
+              )}
             <span className={`inv-status-tag ${status.toLowerCase()}`}>
               {status}
             </span>

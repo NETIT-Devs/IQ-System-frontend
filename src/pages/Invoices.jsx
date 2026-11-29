@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { useOutletContext } from "react-router-dom";
+import { NavLink, useOutletContext } from "react-router-dom";
 import {
   Receipt,
   Search,
@@ -9,8 +9,10 @@ import {
   Copy,
   Download,
   CreditCard,
+  CheckCircle,
   CheckCircle2,
   XCircle,
+  Clock,
   AlertCircle,
   CalendarDays,
   SlidersHorizontal,
@@ -24,9 +26,17 @@ import {
   TrendingUp,
   RefreshCw,
   Phone,
+  Home,
+  Users,
+  BarChart3,
+  Settings,
+  ClipboardList,
+  LogOut,
+  MoreVertical,
 } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
 import NotificationBell from "../components/NotificationBell";
+import SignOutModal from "../components/SignOutModal";
 import InvoiceForm from "./InvoiceForm";
 import InvoiceDetails from "./InvoiceDetails";
 import InvoicePaymentModal from "../components/InvoicePaymentModal";
@@ -48,6 +58,7 @@ import {
 } from "../services/quotationService";
 import { downloadInvoicePdf } from "../utils/pdfGenerator";
 import { getAuthenticatedUser } from "../utils/authStorage";
+import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Invoices.css";
 
 const statusFilterOptions = [
@@ -149,6 +160,11 @@ function getInvoicePaymentStatus(inv) {
 
 export default function Invoices() {
   const { openSidebar } = useOutletContext() || {};
+  const { logoUrl, companyName } = useCompanyBranding();
+  const mobileBrandName =
+    companyName && companyName !== "Invoice & Quotation"
+      ? companyName
+      : "NetIT Technology";
 
   const [invoices, setInvoices] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -190,6 +206,11 @@ export default function Invoices() {
   const [invoiceToReject, setInvoiceToReject] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [isRejecting, setIsRejecting] = useState(false);
+
+  // Mobile-only controls
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [showMobileSignOut, setShowMobileSignOut] = useState(false);
+  const [openCardMenuId, setOpenCardMenuId] = useState(null);
 
   const authUser = getAuthenticatedUser();
   const isSuperAdmin =
@@ -286,9 +307,9 @@ export default function Invoices() {
                 cleanPhoneDigits.slice(
                   -Math.min(cleanPhoneDigits.length, cleanTermDigits.length, 9)
                 ) ===
-                  cleanTermDigits.slice(
-                    -Math.min(cleanPhoneDigits.length, cleanTermDigits.length, 9)
-                  )))))
+                cleanTermDigits.slice(
+                  -Math.min(cleanPhoneDigits.length, cleanTermDigits.length, 9)
+                )))))
       );
 
       const matchesSearch =
@@ -640,6 +661,20 @@ export default function Invoices() {
             </button>
           )}
 
+          <div className="im-topbar-brand">
+            <img
+              src={logoUrl || "/logo.jpg"}
+              alt={mobileBrandName}
+              className="im-topbar-brand-logo"
+              onError={(e) => {
+                if (e.currentTarget.src !== window.location.origin + "/logo.jpg") {
+                  e.currentTarget.src = "/logo.jpg";
+                }
+              }}
+            />
+            <span className="im-topbar-brand-name">{mobileBrandName}</span>
+          </div>
+
           <div className="quotation-breadcrumb-wrap">
             <span className="quotation-breadcrumb">
               Dashboard / Invoices
@@ -668,6 +703,17 @@ export default function Invoices() {
               {userInitials}
             </span>
           </div>
+
+          {openSidebar && (
+            <button
+              type="button"
+              className="quotation-menu-button im-right-menu-btn"
+              aria-label="Open navigation menu"
+              onClick={openSidebar}
+            >
+              <Menu size={20} />
+            </button>
+          )}
         </div>
       </header>
 
@@ -681,6 +727,13 @@ export default function Invoices() {
               Create, organize, and track your business invoices and client payments.
             </p>
           </div>
+
+          <span className="im-welcome-date" title="Today's Date">
+            {new Intl.DateTimeFormat("en-US", {
+              month: "short",
+              day: "numeric",
+            }).format(new Date())}
+          </span>
 
           <button
             type="button"
@@ -717,9 +770,41 @@ export default function Invoices() {
               )}
             </div>
 
+            {/* Mobile-only horizontal scrollable Status Filter Pills */}
+            <div
+              className="im-status-pills"
+              role="tablist"
+              aria-label="Filter invoices by status"
+            >
+              {statusFilterOptions.map((opt) => {
+                const isSelected = statusFilter === opt.value;
+                const count = statusCounts[opt.value] ?? 0;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`im-status-pill ${isSelected ? "active" : ""}`}
+                    onClick={() => setStatusFilter(opt.value)}
+                  >
+                    {opt.value !== "All" && (
+                      <span
+                        className="im-status-pill-dot"
+                        style={{ backgroundColor: opt.color }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{opt.value === "All" ? "All" : opt.label}</span>
+                    <span className="im-status-pill-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="inv-filters-right">
               {/* Status Dropdown */}
-              <div className="inv-dropdown-wrap" ref={statusDropdownRef}>
+              <div className="inv-dropdown-wrap inv-dropdown-wrap--status" ref={statusDropdownRef}>
                 <button
                   type="button"
                   className={`inv-filter-btn ${statusDropdownOpen ? "active" : ""}`}
@@ -781,7 +866,7 @@ export default function Invoices() {
               </div>
 
               {/* Date Range Dropdown */}
-              <div className="inv-dropdown-wrap" ref={dateDropdownRef}>
+              <div className="inv-dropdown-wrap inv-dropdown-wrap--date" ref={dateDropdownRef}>
                 <button
                   type="button"
                   className={`inv-filter-btn ${dateDropdownOpen ? "active" : ""}`}
@@ -839,7 +924,7 @@ export default function Invoices() {
               </div>
 
               {/* Custom Date Range Dropdown */}
-              <div className="inv-dropdown-wrap" ref={customDropdownRef}>
+              <div className="inv-dropdown-wrap inv-dropdown-wrap--custom" ref={customDropdownRef}>
                 <button
                   type="button"
                   className={`inv-filter-btn ${customDropdownOpen || hasActiveCustomRange ? "active" : ""
@@ -1025,19 +1110,43 @@ export default function Invoices() {
                       const isSuperCreator =
                         String(creatorRole).toLowerCase().includes("super");
                       const isOverdue = payStatus === "Overdue";
+                      const isFullyPaid = Boolean(
+                        inv.is_fully_paid ||
+                        payStatus === "Paid" ||
+                        String(inv.status || "").trim().toLowerCase() === "paid" ||
+                        (total > 0 && bal <= 0 && paid >= total)
+                      );
 
                       return (
                         <tr key={inv.invoice_id}>
                           <td>
                             <div className="inv-id-cell">
-                              <button
-                                type="button"
-                                className="inv-id-btn"
-                                onClick={() => handleOpenView(inv)}
-                                title="Click to view details"
-                              >
-                                {invNum}
-                              </button>
+                              <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                                <button
+                                  type="button"
+                                  className="inv-id-btn"
+                                  onClick={() => handleOpenView(inv)}
+                                  title="Click to view details"
+                                >
+                                  {invNum}
+                                </button>
+                                {isFullyPaid && (
+                                  <span
+                                    className="invoice-paid-tick"
+                                    title="Payment Complete (Fully Paid)"
+                                    aria-label="Payment Complete (Fully Paid)"
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      color: "#16a34a",
+                                      lineHeight: 1,
+                                    }}
+                                  >
+                                    <CheckCircle2 size={15} strokeWidth={2.4} />
+                                  </span>
+                                )}
+                              </div>
                               <span className="inv-id-date">
                                 {formatDate(inv.invoice_date)}
                               </span>
@@ -1054,9 +1163,9 @@ export default function Invoices() {
                               ).trim();
                               const cleanName =
                                 rawName &&
-                                rawName !== "—" &&
-                                rawName.toLowerCase() !== "not specified" &&
-                                rawName.toLowerCase() !== "client"
+                                  rawName !== "—" &&
+                                  rawName.toLowerCase() !== "not specified" &&
+                                  rawName.toLowerCase() !== "client"
                                   ? rawName
                                   : "";
                               const hasPhone = Boolean(rawPhone);
@@ -1256,7 +1365,7 @@ export default function Invoices() {
               </div>
 
               {/* Mobile Cards View */}
-              <div className="inv-mobile-cards">
+              <div className="inv-mobile-cards" aria-label="Invoices mobile cards">
                 {filteredInvoices.map((inv) => {
                   const invNum =
                     inv.invoice_number || `INV-${inv.invoice_id}`;
@@ -1268,181 +1377,329 @@ export default function Invoices() {
                   const creatorRole = getCreatorRole(inv);
                   const isSuperCreator =
                     String(creatorRole).toLowerCase().includes("super");
+                  const creatorLabel = isSuperCreator
+                    ? "Super Admin"
+                    : inv.created_by_name
+                      ? `Admin: ${inv.created_by_name}`
+                      : creatorRole;
                   const isOverdue = payStatus === "Overdue";
+                  const isFullyPaid = Boolean(
+                    inv.is_fully_paid ||
+                    payStatus === "Paid" ||
+                    String(inv.status || "").trim().toLowerCase() === "paid" ||
+                    (total > 0 && bal <= 0 && paid >= total)
+                  );
+                  const isDownloadLocked = !isSuperAdmin && appStatus !== "Approved";
+                  const canPay = appStatus === "Approved" && payStatus !== "Cancelled";
+
+                  const custObj = inv.customer_id
+                    ? customers.find((c) => Number(c.customer_id) === Number(inv.customer_id))
+                    : null;
+                  const rawName = String(inv.customer_name || custObj?.customer_name || "").trim();
+                  const rawPhone = String(
+                    inv.phone || inv.customer_phone || inv.clientPhone || custObj?.phone || ""
+                  ).trim();
+                  const cleanName =
+                    rawName &&
+                      rawName !== "—" &&
+                      rawName.toLowerCase() !== "not specified" &&
+                      rawName.toLowerCase() !== "client"
+                      ? rawName
+                      : "";
+                  const hasPhone = Boolean(rawPhone);
+                  const hasRealName = Boolean(cleanName && cleanName !== rawPhone);
+
+                  let primaryText = "—";
+                  let secondaryText = null;
+                  let avatarContent = "?";
+
+                  if (hasRealName && hasPhone) {
+                    primaryText = cleanName;
+                    secondaryText = rawPhone;
+                    avatarContent = cleanName.charAt(0).toUpperCase();
+                  } else if (hasPhone && !hasRealName) {
+                    primaryText = rawPhone;
+                    secondaryText = null;
+                    avatarContent = <Phone size={13} />;
+                  } else if (hasRealName && !hasPhone) {
+                    primaryText = cleanName;
+                    secondaryText = null;
+                    avatarContent = cleanName.charAt(0).toUpperCase();
+                  } else if (rawName) {
+                    primaryText = rawName;
+                    avatarContent = rawName.charAt(0).toUpperCase();
+                  }
+
+                  const AppStatusIcon =
+                    appStatus === "Approved"
+                      ? CheckCircle
+                      : appStatus === "Rejected"
+                        ? XCircle
+                        : appStatus === "Pending Approval"
+                          ? Clock
+                          : FileText;
+
+                  const cardKey = inv.invoice_id || invNum;
+                  const isMenuOpen = openCardMenuId === cardKey;
+                  const quoRef = inv.quotation_number || (inv.quotation_id ? `QUO #${inv.quotation_id}` : "Direct");
 
                   return (
-                    <article key={inv.invoice_id} className="inv-mobile-card">
-                      <div className="inv-mcard-top">
-                        <div>
-                          <strong
-                            className="inv-mcard-num"
+                    <article
+                      key={cardKey}
+                      className={`inv-mobile-card im-card ${isMenuOpen ? "im-card--menu-open" : ""}`}
+                    >
+                      {/* Row 1 — Header: Invoice ID + Paid Tick on left, Approval Status + 3-Dots Menu on right */}
+                      <div className="im-card-header">
+                        <div className="im-card-id-row">
+                          <button
+                            type="button"
+                            className="inv-id-btn im-card-id"
+                            title="Click to view invoice details"
                             onClick={() => handleOpenView(inv)}
-                            style={{ cursor: "pointer" }}
                           >
                             {invNum}
-                          </strong>
-                          <span className="inv-mcard-date">
-                            {formatDate(inv.invoice_date)}
-                          </span>
-                        </div>
-                        <div style={{ display: "flex", gap: "6px" }}>
-                          <span
-                            className={`inv-app-badge ${appStatus
-                              .toLowerCase()
-                              .replace(/\s+/g, "-")}`}
-                          >
-                            {appStatus}
-                          </span>
-                          <span
-                            className={`inv-badge ${payStatus
-                              .toLowerCase()
-                              .replace(/\s+/g, "-")}`}
-                          >
-                            {payStatus}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="inv-mcard-body">
-                        <div className="inv-mcard-row">
-                          <span className="inv-mcard-lbl">Customer:</span>
-                          <span className="inv-mcard-val bold">
-                            {(() => {
-                              const custObj = inv.customer_id
-                                ? customers.find((c) => Number(c.customer_id) === Number(inv.customer_id))
-                                : null;
-                              const rawName = String(inv.customer_name || custObj?.customer_name || "").trim();
-                              const rawPhone = String(
-                                inv.phone || inv.customer_phone || inv.clientPhone || custObj?.phone || ""
-                              ).trim();
-                              const cleanName =
-                                rawName &&
-                                rawName !== "—" &&
-                                rawName.toLowerCase() !== "not specified" &&
-                                rawName.toLowerCase() !== "client"
-                                  ? rawName
-                                  : "";
-                              const hasPhone = Boolean(rawPhone);
-                              const hasRealName = Boolean(cleanName && cleanName !== rawPhone);
-
-                              if (hasRealName && hasPhone) {
-                                return `${cleanName} (${rawPhone})`;
-                              } else if (hasPhone && !hasRealName) {
-                                return rawPhone;
-                              }
-                              return cleanName || rawName || "—";
-                            })()}
-                          </span>
-                        </div>
-
-                        {(inv.quotation_number || inv.quotation_id) && (
-                          <div className="inv-mcard-row">
-                            <span className="inv-mcard-lbl">Quotation:</span>
-                            <span className="inv-mcard-val">
-                              {inv.quotation_number || inv.quotation_id}
+                          </button>
+                          {isFullyPaid && (
+                            <span
+                              className="invoice-paid-tick"
+                              title="Payment Complete (Fully Paid)"
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#16a34a",
+                                lineHeight: 1,
+                              }}
+                            >
+                              <CheckCircle2 size={14} strokeWidth={2.4} />
                             </span>
-                          </div>
-                        )}
-
-                        <div className="inv-mcard-row">
-                          <span className="inv-mcard-lbl">Created By:</span>
-                          <span
-                            className={`inv-creator-pill ${isSuperCreator ? "super" : "admin"
-                              }`}
-                          >
-                            {creatorRole}
-                          </span>
+                          )}
                         </div>
 
-                        <div className="inv-mcard-row">
-                          <span className="inv-mcard-lbl">Due Date:</span>
+                        <div className="im-card-header-right">
                           <span
-                            className={`inv-mcard-val ${isOverdue ? "overdue" : ""
-                              }`}
+                            className={`inv-app-badge im-app-badge ${appStatus
+                              .toLowerCase()
+                              .replace(/\s+/g, "-")}`}
                           >
-                            {formatDate(inv.due_date)}
-                            {isOverdue && (
-                              <span className="inv-overdue-pill">Overdue</span>
+                            <AppStatusIcon size={10} />
+                            <span>{appStatus}</span>
+                          </span>
+
+                          <div className="im-card-menu-wrap">
+                            <button
+                              type="button"
+                              className={`im-card-dots-btn ${isMenuOpen ? "active" : ""}`}
+                              aria-label={`Actions for ${invNum}`}
+                              aria-expanded={isMenuOpen}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenCardMenuId(isMenuOpen ? null : cardKey);
+                              }}
+                            >
+                              <MoreVertical size={15} />
+                            </button>
+
+                            {isMenuOpen && (
+                              <>
+                                <div
+                                  className="im-card-menu-backdrop"
+                                  onClick={() => setOpenCardMenuId(null)}
+                                />
+                                <div
+                                  className="im-card-menu-dropdown"
+                                  role="menu"
+                                  aria-label={`Actions menu for ${invNum}`}
+                                >
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="im-card-menu-item"
+                                    onClick={() => {
+                                      setOpenCardMenuId(null);
+                                      handleOpenView(inv);
+                                    }}
+                                  >
+                                    <Eye size={14} className="im-menu-icon view" />
+                                    <span>View Details</span>
+                                  </button>
+
+                                  {canPay && (
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      className="im-card-menu-item"
+                                      onClick={() => {
+                                        setOpenCardMenuId(null);
+                                        handleOpenPaymentModal(inv);
+                                      }}
+                                    >
+                                      <CreditCard size={14} className="im-menu-icon pay" />
+                                      <span>
+                                        {payStatus === "Paid" ? "Payment History" : "Record Payment"}
+                                      </span>
+                                    </button>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="im-card-menu-item"
+                                    disabled={isDownloadLocked}
+                                    title={
+                                      isDownloadLocked
+                                        ? "Available after Super Admin approval"
+                                        : "Download Invoice PDF"
+                                    }
+                                    onClick={() => {
+                                      setOpenCardMenuId(null);
+                                      handleDownloadRowPdf(inv);
+                                    }}
+                                  >
+                                    <Download size={14} className="im-menu-icon pdf" />
+                                    <span>
+                                      {isDownloadLocked ? "PDF (Approval Needed)" : "Download PDF"}
+                                    </span>
+                                  </button>
+
+                                  {isSuperAdmin && appStatus === "Pending Approval" && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        className="im-card-menu-item"
+                                        onClick={() => {
+                                          setOpenCardMenuId(null);
+                                          handleQuickApprove(inv);
+                                        }}
+                                      >
+                                        <CheckCircle2 size={14} className="im-menu-icon approve" />
+                                        <span>Approve Invoice</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        className="im-card-menu-item"
+                                        onClick={() => {
+                                          setOpenCardMenuId(null);
+                                          handlePromptReject(inv);
+                                        }}
+                                      >
+                                        <XCircle size={14} className="im-menu-icon reject" />
+                                        <span>Reject Invoice</span>
+                                      </button>
+                                    </>
+                                  )}
+
+                                  <div className="im-card-menu-divider" />
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className="im-card-menu-item danger"
+                                    onClick={() => {
+                                      setOpenCardMenuId(null);
+                                      handlePromptDelete(inv);
+                                    }}
+                                  >
+                                    <Trash2 size={14} className="im-menu-icon delete" />
+                                    <span>Delete</span>
+                                  </button>
+                                </div>
+                              </>
                             )}
-                          </span>
-                        </div>
-
-                        <div className="inv-mcard-row total">
-                          <span className="inv-mcard-lbl">Total:</span>
-                          <span className="inv-mcard-val bold">
-                            {formatCurrency(total, inv.currency)}
-                          </span>
-                        </div>
-
-                        <div className="inv-mcard-row">
-                          <span className="inv-mcard-lbl">Paid Amount:</span>
-                          <span
-                            className="inv-mcard-val bold"
-                            style={{ color: "#16a34a" }}
-                          >
-                            {formatCurrency(paid, inv.currency)}
-                          </span>
-                        </div>
-
-                        <div className="inv-mcard-row">
-                          <span className="inv-mcard-lbl">Balance Due:</span>
-                          <span
-                            className="inv-mcard-val bold"
-                            style={{
-                              color: bal > 0 ? "#dc2626" : "#16a34a",
-                            }}
-                          >
-                            {formatCurrency(bal, inv.currency)}
-                          </span>
+                          </div>
                         </div>
                       </div>
 
-                      <div className="inv-mcard-actions">
-                        <button
-                          type="button"
-                          className="inv-mcard-btn"
+                      {/* Row 2 — Client, Phone, Quotation Ref / Due Date & Amount + Date */}
+                      <div className="im-card-body">
+                        <div
+                          className="im-card-client"
                           onClick={() => handleOpenView(inv)}
                         >
-                          <Eye size={14} /> View
-                        </button>
+                          <div className="inv-cust-avatar im-client-avatar">
+                            {avatarContent}
+                          </div>
+                          <div className="im-client-info">
+                            <span className="im-client-name" title={primaryText}>
+                              {primaryText}
+                            </span>
+                            {secondaryText && (
+                              <span className="im-client-phone" title={secondaryText}>
+                                {secondaryText}
+                              </span>
+                            )}
+                            <span className="im-card-subref">
+                              <span>{quoRef}</span>
+                              {inv.due_date && (
+                                <>
+                                  <span className="im-subref-dot" aria-hidden="true">•</span>
+                                  <span className={isOverdue ? "im-due-overdue" : ""}>
+                                    Due: {formatDate(inv.due_date)}
+                                  </span>
+                                </>
+                              )}
+                              {isOverdue && (
+                                <span className="inv-overdue-pill">Overdue</span>
+                              )}
+                            </span>
+                          </div>
+                        </div>
 
-                        {appStatus === "Approved" &&
-                          payStatus !== "Cancelled" && (
-                            <button
-                              type="button"
-                              className="inv-mcard-btn pay"
-                              onClick={() => handleOpenPaymentModal(inv)}
-                            >
-                              <CreditCard size={14} />{" "}
-                              {payStatus === "Paid" ? "Payments" : "Pay"}
-                            </button>
+                        <div className="im-card-amount">
+                          <span className="im-amount-currency">
+                            {inv.currency || "LKR"}
+                          </span>
+                          <span className="im-amount-value">
+                            {(Number(total) || 0).toLocaleString("en-LK", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </span>
+                          {paid > 0 && bal > 0 && (
+                            <span className="im-amount-sub due">
+                              Bal:{" "}
+                              {bal.toLocaleString("en-LK", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
                           )}
+                          <span className="im-card-date" title="Invoice Date">
+                            <CalendarDays size={11} aria-hidden="true" />
+                            <span>{formatDate(inv.invoice_date)}</span>
+                          </span>
+                        </div>
+                      </div>
 
-                        {isSuperAdmin && appStatus === "Pending Approval" && (
-                          <>
-                            <button
-                              type="button"
-                              className="inv-mcard-btn approve"
-                              onClick={() => handleQuickApprove(inv)}
-                            >
-                              <CheckCircle2 size={14} /> Approve
-                            </button>
-                            <button
-                              type="button"
-                              className="inv-mcard-btn reject"
-                              onClick={() => handlePromptReject(inv)}
-                            >
-                              <XCircle size={14} /> Reject
-                            </button>
-                          </>
-                        )}
+                      {/* Row 3 — Slim Meta Strip: Creator Role + Payment Status */}
+                      <div className="im-card-meta">
+                        <span
+                          className={`inv-creator-pill ${isSuperCreator ? "super" : "admin"}`}
+                          title={creatorLabel}
+                        >
+                          <span className="inv-creator-dot" aria-hidden="true" />
+                          <span className="im-creator-text">{creatorLabel}</span>
+                        </span>
 
                         <button
                           type="button"
-                          className="inv-mcard-btn delete"
-                          onClick={() => handlePromptDelete(inv)}
+                          className={`inv-badge im-pay-badge ${payStatus
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")} ${canPay ? "clickable" : ""}`}
+                          disabled={!canPay}
+                          onClick={() => canPay && handleOpenPaymentModal(inv)}
+                          title={
+                            canPay
+                              ? payStatus === "Paid"
+                                ? "View payment history"
+                                : "Tap to record payment"
+                              : `Payment status: ${payStatus}`
+                          }
                         >
-                          <Trash2 size={14} />
+                          <span className="inv-pill-dot" aria-hidden="true" />
+                          <span>{payStatus}</span>
                         </button>
                       </div>
                     </article>
@@ -1612,6 +1869,174 @@ export default function Invoices() {
           </div>
         </div>
       )}
+
+      {/* Mobile-only Bottom Quick Access Bar & More Sheet */}
+      <div className="im-bottom-nav-wrap">
+        <SignOutModal
+          isOpen={showMobileSignOut}
+          onClose={() => setShowMobileSignOut(false)}
+          onConfirm={() => {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+            sessionStorage.removeItem("authToken");
+            sessionStorage.removeItem("authUser");
+            window.location.assign("/login");
+          }}
+        />
+
+        {mobileMoreOpen && (
+          <>
+            <button
+              type="button"
+              className="im-more-backdrop"
+              aria-label="Close more options"
+              onClick={() => setMobileMoreOpen(false)}
+            />
+            <div
+              className="im-more-sheet"
+              role="menu"
+              aria-label="More navigation options"
+            >
+              <div className="im-more-header">
+                <div className="im-more-user">
+                  <span className="im-more-avatar">{userInitials}</span>
+                  <div className="im-more-user-meta">
+                    <strong>{userRoleTitle}</strong>
+                    <span>More Options</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="im-more-close"
+                  aria-label="Close more menu"
+                  onClick={() => setMobileMoreOpen(false)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="im-more-list">
+                <NavLink
+                  to="/reports"
+                  className="im-more-item"
+                  onClick={() => setMobileMoreOpen(false)}
+                >
+                  <BarChart3 size={17} />
+                  <span>Reports &amp; Analytics</span>
+                </NavLink>
+
+                {isSuperAdmin && (
+                  <>
+                    <NavLink
+                      to="/super-admin/users"
+                      className="im-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <Users size={17} />
+                      <span>User Management</span>
+                    </NavLink>
+                    <NavLink
+                      to="/super-admin/approvals"
+                      className="im-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <CheckCircle2 size={17} />
+                      <span>Approvals</span>
+                    </NavLink>
+                    <NavLink
+                      to="/super-admin/settings"
+                      className="im-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <Settings size={17} />
+                      <span>Company Settings</span>
+                    </NavLink>
+                    <NavLink
+                      to="/super-admin/audit-logs"
+                      className="im-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <ClipboardList size={17} />
+                      <span>Audit Logs</span>
+                    </NavLink>
+                  </>
+                )}
+
+                <div className="im-more-divider" />
+
+                <button
+                  type="button"
+                  className="im-more-item im-more-signout"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setShowMobileSignOut(true);
+                  }}
+                >
+                  <LogOut size={17} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        <nav className="im-bottom-nav" aria-label="Mobile quick access">
+          <NavLink
+            to={isSuperAdmin ? "/super-admin-dashboard" : "/admin-dashboard"}
+            className={({ isActive }) =>
+              `im-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <Home size={19} strokeWidth={2} />
+            <span>Overview</span>
+          </NavLink>
+
+          <NavLink
+            to={isSuperAdmin ? "/super-admin/customers" : "/admin/customers"}
+            className={({ isActive }) =>
+              `im-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <Users size={19} strokeWidth={2} />
+            <span>Customers</span>
+          </NavLink>
+
+          <NavLink
+            to="/quotations"
+            className={({ isActive }) =>
+              `im-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <FileText size={19} strokeWidth={2} />
+            <span>Quotations</span>
+          </NavLink>
+
+          <NavLink
+            to={isSuperAdmin ? "/super-admin/invoices" : "/admin/invoices"}
+            className={({ isActive }) =>
+              `im-bottom-nav-item ${isActive || window.location.pathname.includes("invoices") ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <Receipt size={19} strokeWidth={2} />
+            <span>Invoices</span>
+          </NavLink>
+
+          <button
+            type="button"
+            className={`im-bottom-nav-item ${mobileMoreOpen ? "active" : ""}`}
+            aria-expanded={mobileMoreOpen}
+            aria-label="More navigation options"
+            onClick={() => setMobileMoreOpen((prev) => !prev)}
+          >
+            <Menu size={19} strokeWidth={2} />
+            <span>More</span>
+          </button>
+        </nav>
+      </div>
     </div>
   );
 }

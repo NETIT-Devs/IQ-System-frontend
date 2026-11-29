@@ -348,6 +348,119 @@
   text-align: right;
 }
 
+/* Advance Price in Totals Table */
+.qd-advance-price-row {
+  border-top: 1px dashed #cbd5e1;
+  background-color: #f0fdf4;
+}
+
+.qd-advance-price-row td {
+  padding: 8px 14px;
+}
+
+/* Payment Stage in Quotation Details */
+.qd-payment-stage-wrapper {
+  padding: 12px 14px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.qd-payment-stage-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #0f172a;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.qd-payment-stage-card {
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.qd-payment-stage-badge-row {
+  margin-bottom: 8px;
+}
+
+.qd-payment-stage-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  white-space: nowrap;
+}
+
+.qd-payment-stage-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  background: #ffffff;
+  border-radius: 7px;
+  border: 1px dashed #cbd5e1;
+}
+
+.qd-payment-stage-display-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.qd-payment-stage-display-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #16a34a;
+}
+
+/* Dark theme for Payment Stage */
+[data-theme="dark"] .qd-advance-price-row {
+  background-color: rgba(22, 163, 74, 0.1);
+  border-color: #1e2c47;
+}
+
+[data-theme="dark"] .qd-payment-stage-wrapper {
+  background: #0f172a;
+  border-color: #1e2c47;
+}
+
+[data-theme="dark"] .qd-payment-stage-header {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .qd-payment-stage-card {
+  background: #111a2e;
+  border-color: #1e2c47;
+}
+
+[data-theme="dark"] .qd-payment-stage-badge {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+[data-theme="dark"] .qd-payment-stage-display {
+  background: #0f172a;
+  border-color: #1e2c47;
+}
+
+[data-theme="dark"] .qd-payment-stage-display-label {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .qd-payment-stage-display-val {
+  color: #4ade80;
+}
+
 /* Footer Actions */
 .qd-footer {
   display: flex;
@@ -411,31 +524,84 @@
 /* Mobile Responsiveness */
 @media (max-width: 768px) {
   .qd-overlay {
-    padding: 6px;
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    overflow: hidden !important;
   }
-  .qd-card {
-    max-width: 100%;
-    max-height: calc(100vh - 16px);
-    margin: 4px auto;
+  .qd-overlay .qd-card,
+  [data-theme="dark"] .qd-overlay .qd-card {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
   }
   .qd-body {
+    flex: 1 0 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 12px;
     gap: 12px;
   }
   .qd-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
     padding: 12px 14px;
+    border-radius: 0;
+  }
+  .qd-header-left {
+    min-width: 0;
+    flex: 1;
+  }
+  .qd-header-title {
+    min-width: 0;
+  }
+  .qd-close-btn {
+    flex-shrink: 0;
   }
   .qd-header-title h2 {
     font-size: 15px;
     word-break: break-word;
   }
   .qd-overview-bar {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
   .qd-info-columns,
   .qd-bottom-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qd-items-section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
   .qd-table {
     min-width: 520px;
@@ -446,7 +612,10 @@
     font-size: 11px;
   }
   .qd-footer {
-    padding: 10px 14px;
+    flex-shrink: 0;
+    margin-top: auto;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
     flex-direction: column-reverse;
   }
   .qd-footer-right {
@@ -460,7 +629,7 @@
 
 @media (max-width: 480px) {
   .qd-overview-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .qd-data-label {
     width: 42%;

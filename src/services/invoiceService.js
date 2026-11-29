@@ -73,7 +73,11 @@ export async function getInvoices(params = {}) {
         ? data.data
         : [];
 
-      writeStorageInvoices(list);
+      const hasFilterParams =
+        params && typeof params === "object" && Object.keys(params).length > 0;
+      if (!hasFilterParams) {
+        writeStorageInvoices(list);
+      }
       return list;
     }
   } catch (err) {
@@ -178,14 +182,20 @@ export async function createInvoice(invoiceData) {
   }
 
   let created = data?.invoice || data?.data || null;
+  if (created && data?.invoice_number) {
+    created = { ...created, invoice_number: data.invoice_number };
+  }
   if (!created && data?.invoice_id) {
     created = await getInvoiceById(data.invoice_id);
+    if (created && data?.invoice_number) {
+      created = { ...created, invoice_number: data.invoice_number };
+    }
   }
   if (!created) {
     created = {
       ...payload,
       invoice_id: data?.invoice_id,
-      invoice_number: data?.invoice_number,
+      invoice_number: data?.invoice_number || payload.invoice_number,
     };
   }
   if (created) {

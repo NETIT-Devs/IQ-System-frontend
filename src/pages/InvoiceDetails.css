@@ -593,7 +593,7 @@
     border-color: #263554;
 }
 
-[data-theme="dark"] .invoice-doc-ref-item + .invoice-doc-ref-item {
+[data-theme="dark"] .invoice-doc-ref-item+.invoice-doc-ref-item {
     border-left-color: #263554;
 }
 
@@ -618,7 +618,7 @@
     color: #e2e8f0;
 }
 
-[data-theme="dark"] .invoice-doc-section > p {
+[data-theme="dark"] .invoice-doc-section>p {
     color: #94a3b8;
 }
 
@@ -953,11 +953,48 @@
    ========================================================================== */
 @media (max-width: 768px) {
     .inv-view-overlay {
-        padding: 8px;
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        overflow: hidden !important;
+    }
+
+    .inv-view-overlay .inv-view-container,
+    [data-theme="dark"] .inv-view-overlay .inv-view-container {
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        inset: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+    }
+
+    .inv-view-toolbar {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
     .inv-sheet-body {
-        padding: 20px 16px;
+        flex: 1 1 auto;
+        padding: 18px 14px calc(20px + env(safe-area-inset-bottom, 0px));
     }
 
     .inv-sheet-header {

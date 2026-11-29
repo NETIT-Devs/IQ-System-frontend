@@ -98,6 +98,17 @@ export async function getQuotationById(id) {
   return data?.quotation || null;
 }
 
+// Update quotation work completion status
+export async function updateQuotationWorkCompletion(id, completed) {
+  const response = await fetch(`${API_BASE_URL}/api/quotations/${id}/work-completion`, {
+    method: "PATCH",
+    headers: getHeaders(),
+    body: JSON.stringify({ completed: Boolean(completed) }),
+  });
+
+  return await handleResponse(response);
+}
+
 // Create a new quotation
 export async function createQuotation(payload) {
   const response = await fetch(`${API_BASE_URL}/api/quotations`, {
@@ -457,9 +468,9 @@ export function checkDuplicateCustomerByNameAndEmail(
     if (cName && cEmail && normName === cName && normEmail === cEmail) {
       const role = String(
         c.creator_role ||
-          c.created_by_role ||
-          creatorsMap[c.customer_id]?.role ||
-          ""
+        c.created_by_role ||
+        creatorsMap[c.customer_id]?.role ||
+        ""
       )
         .trim()
         .toLowerCase();

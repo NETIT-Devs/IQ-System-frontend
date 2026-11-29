@@ -259,6 +259,7 @@ export default function InvoiceForm({
   const [customersList, setCustomersList] = useState([]);
   const [quotationsList, setQuotationsList] = useState([]);
   const [invoicesList, setInvoicesList] = useState([]);
+  const allInvoicesForSeqRef = useRef([]);
   const [loadingLookups, setLoadingLookLookups] = useState(false);
   const isManualInvoiceNumber = useRef(Boolean(data?.invoice_number));
 
@@ -427,7 +428,7 @@ export default function InvoiceForm({
           return `Please remit payment via bank transfer to ${brand.bank_name} (A/C: ${brand.bank_account_number || "—"}, Beneficiary: ${brand.bank_account_name || brand.company_name || "—"}). Reference the invoice number on your payment slip.`;
         }
       }
-    } catch {}
+    } catch { }
     return "";
   });
   const [terms, setTerms] = useState(
@@ -476,13 +477,19 @@ export default function InvoiceForm({
     async function loadData() {
       try {
         setLoadingLookLookups(true);
-        const [cList, qList, invList, compDetails] = await Promise.all([
+        const [cList, qList, invList, allInvList, compDetails] = await Promise.all([
           getAllRegisteredCustomers().catch(() => []),
           getQuotations({ for_invoice: true }).catch(() => []),
           getInvoices().catch(() => []),
+          getInvoices({ for_invoice: true }).catch(() => []),
           getCompanyDetails().catch(() => null),
         ]);
         const normalizedInvoices = Array.isArray(invList) ? invList : [];
+        const globalInvoicesForSeq =
+          Array.isArray(allInvList) && allInvList.length > 0
+            ? allInvList
+            : normalizedInvoices;
+        allInvoicesForSeqRef.current = globalInvoicesForSeq;
         setInvoicesList(normalizedInvoices);
         let normalizedQuotations = Array.isArray(qList) ? [...qList] : [];
         try {
@@ -557,7 +564,7 @@ export default function InvoiceForm({
         setCustomersList(Array.from(customerMap.values()));
         if (!isEditing && !selectedQuotationId && !isManualInvoiceNumber.current) {
           setInvoiceNumber(
-            getNextInvoiceNumber(normalizedInvoices, invoiceDate, defaultPrefix)
+            getNextInvoiceNumber(globalInvoicesForSeq, invoiceDate, defaultPrefix)
           );
         }
       } finally {
@@ -603,8 +610,11 @@ export default function InvoiceForm({
     if (!qVal) {
       if (!isEditing) {
         isManualInvoiceNumber.current = false;
-        setInvoiceNumber(getNextInvoiceNumber(invoicesList, invoiceDate, defaultPrefix));
-        setPaymentAmount("");
+        const seqSource =
+          allInvoicesForSeqRef.current.length > 0
+            ? allInvoicesForSeqRef.current
+            : invoicesList;
+        setInvoiceNumber(getNextInvoiceNumber(seqSource, invoiceDate, defaultPrefix));
       }
       return;
     }
@@ -630,7 +640,6 @@ export default function InvoiceForm({
       if (foundQ.email) setEmail(foundQ.email);
       if (foundQ.phone) setPhone(foundQ.phone);
       if (foundQ.currency) setCurrency(foundQ.currency);
-      if (foundQ.notes) setNotes(foundQ.notes);
       if (foundQ.terms_and_conditions) setTerms(foundQ.terms_and_conditions);
 
       // Auto-populate items from quotation according to Quotation structure
@@ -817,10 +826,14 @@ export default function InvoiceForm({
       }
     }
 
-    if (!trimmedNumber) {
+    if (!trimmedNumber && (isEditing || hasQuotation)) {
       errors.invoiceNumber = true;
       if (!firstErrorMsg) firstErrorMsg = "Invoice number is required.";
-    } else if (Array.isArray(invoicesList)) {
+    } else if (
+      trimmedNumber &&
+      (isEditing || hasQuotation || isManualInvoiceNumber.current) &&
+      Array.isArray(invoicesList)
+    ) {
       const currentId = data?.invoice_id || data?.id;
       const isDuplicate = invoicesList.some((inv) => {
         const invId = inv.invoice_id || inv.id;
@@ -956,7 +969,9 @@ export default function InvoiceForm({
         "Client";
 
       const payload = {
-        invoice_number: trimmedNumber,
+        ...(isEditing || hasQuotation || isManualInvoiceNumber.current
+          ? { invoice_number: trimmedNumber }
+          : {}),
         quotation_id: selectedQuotationId ? Number(selectedQuotationId) : null,
         customer_id: effectiveCustId,
         customer_name: resolvedCustName,
@@ -1003,6 +1018,9 @@ export default function InvoiceForm({
         savedInvoice = await updateInvoice(id, payload);
       } else {
         savedInvoice = await createInvoice(payload);
+        if (savedInvoice?.invoice_number) {
+          setInvoiceNumber(savedInvoice.invoice_number);
+        }
       }
 
       const finalStatus =
@@ -1073,7 +1091,7 @@ export default function InvoiceForm({
           activeCompany = freshCompany;
           setCompanyDetails(freshCompany);
         }
-      } catch {}
+      } catch { }
 
       const matchedQuotation = selectedQuotationId
         ? quotationsList.find(
@@ -1236,12 +1254,34 @@ export default function InvoiceForm({
               </label>
               <input
                 type="text"
+                inputMode="numeric"
                 autoComplete="off"
                 className={fieldErrors.phone ? "inv-input-error" : ""}
                 placeholder="+94 77 123 4567"
                 value={phone}
+                onKeyDown={(e) => {
+                  if (
+                    !/^\d$/.test(e.key) &&
+                    ![
+                      "Backspace",
+                      "Delete",
+                      "ArrowLeft",
+                      "ArrowRight",
+                      "ArrowUp",
+                      "ArrowDown",
+                      "Tab",
+                      "Enter",
+                      "Home",
+                      "End",
+                    ].includes(e.key) &&
+                    !e.ctrlKey &&
+                    !e.metaKey
+                  ) {
+                    e.preventDefault();
+                  }
+                }}
                 onChange={(e) => {
-                  const newPhone = e.target.value;
+                  const newPhone = e.target.value.replace(/\D/g, "");
                   setPhone(newPhone);
                   if (fieldErrors.phone) {
                     setFieldErrors((prev) => ({ ...prev, phone: false }));
@@ -1718,8 +1758,12 @@ export default function InvoiceForm({
                     !selectedQuotationId &&
                     !isManualInvoiceNumber.current
                   ) {
+                    const seqSource =
+                      allInvoicesForSeqRef.current.length > 0
+                        ? allInvoicesForSeqRef.current
+                        : invoicesList;
                     setInvoiceNumber(
-                      getNextInvoiceNumber(invoicesList, nextDate, defaultPrefix)
+                      getNextInvoiceNumber(seqSource, nextDate, defaultPrefix)
                     );
                   }
                 }}

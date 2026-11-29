@@ -1343,9 +1343,34 @@
     padding: 0 0 24px;
   }
 
+  .inv-form-page-layout {
+    padding: 12px 10px 24px;
+    gap: 10px;
+  }
+
+  .inv-form-page-side-left,
+  .inv-screen-back-btn {
+    display: none !important;
+  }
+
   .inv-form-page-container .inv-modal-header {
-    flex-wrap: wrap;
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: 14px 16px;
     gap: 12px;
+  }
+
+  .inv-form-page-container .inv-header-title {
+    padding-right: 40px;
+    min-width: 0;
+  }
+
+  .inv-form-page-container .inv-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    flex-shrink: 0;
   }
 
   .inv-grid-2,

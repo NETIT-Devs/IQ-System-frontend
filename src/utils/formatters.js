@@ -12,7 +12,12 @@ export function getYearMonthCode(dateStr) {
   return `${yy}${mm}`;
 }
 
-export function getNextSequenceNumber(prefix, existingNumbers = [], dateStr) {
+export function getNextSequenceNumber(
+  prefix,
+  existingNumbers = [],
+  dateStr,
+  startFrom = 1
+) {
   const upperPrefix = String(prefix || "").toUpperCase();
   const yymm = getYearMonthCode(dateStr);
   const pattern = new RegExp(`^${upperPrefix}-${yymm}-(\\d+)$`, "i");
@@ -28,21 +33,22 @@ export function getNextSequenceNumber(prefix, existingNumbers = [], dateStr) {
     }
   }
 
-  return `${upperPrefix}-${yymm}-${String(maxSeq + 1).padStart(3, "0")}`;
+  const nextSeq = Math.max(startFrom, maxSeq + 1);
+  return `${upperPrefix}-${yymm}-${String(nextSeq).padStart(3, "0")}`;
 }
 
 export function getNextQuotationNumber(quotations = [], dateStr) {
   const numbers = Array.isArray(quotations)
     ? quotations.map((q) => q?.quotation_number || q?.id).filter(Boolean)
     : [];
-  return getNextSequenceNumber("QUO", numbers, dateStr);
+  return getNextSequenceNumber("QUO", numbers, dateStr, 1);
 }
 
 export function getNextInvoiceNumber(invoices = [], dateStr, prefix = "INV") {
   const numbers = Array.isArray(invoices)
     ? invoices.map((inv) => inv?.invoice_number).filter(Boolean)
     : [];
-  return getNextSequenceNumber(prefix, numbers, dateStr);
+  return getNextSequenceNumber(prefix, numbers, dateStr, 101);
 }
 
 export function toInvoiceNumberFromQuotation(quotationNumber, prefix = "INV") {

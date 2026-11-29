@@ -2,7 +2,7 @@
 // Connected with backend Quotation API, Customer API, QuotationForm, and QuotationDetails.
 
 import { useEffect, useMemo, useState, useRef } from "react";
-import { useOutletContext } from "react-router-dom";
+import { NavLink, useOutletContext } from "react-router-dom";
 import {
   FileText,
   Search,
@@ -23,11 +23,21 @@ import {
   XCircle,
   Clock,
   Phone,
+  Home,
+  Users,
+  Receipt,
+  BarChart3,
+  CheckCircle2,
+  Settings,
+  ClipboardList,
+  LogOut,
+  MoreVertical,
 } from "lucide-react";
 import QuotationForm from "./QuotationForm";
 import QuotationDetails from "./QuotationDetails";
 import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
+import SignOutModal from "../components/SignOutModal";
 import {
   getQuotations,
   getQuotationById,
@@ -38,6 +48,7 @@ import {
 import { downloadQuotationPdf } from "../utils/pdfGenerator";
 import { getAuthenticatedUser } from "../utils/authStorage";
 import { getNextQuotationNumber } from "../utils/formatters";
+import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Quotations.css";
 
 const statusOptions = [
@@ -185,6 +196,11 @@ function getCreatorRole(quotation) {
 
 export default function Quotations() {
   const { openSidebar } = useOutletContext() || {};
+  const { logoUrl, companyName } = useCompanyBranding();
+  const mobileBrandName =
+    companyName && companyName !== "Invoice & Quotation"
+      ? companyName
+      : "NetIT Technology";
 
   const [quotations, setQuotations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -282,6 +298,9 @@ export default function Quotations() {
           total: Number(q.total_amount ?? 0),
           advance_price: Number(q.advance_price ?? q.advance_amount ?? 0),
           advance_amount: Number(q.advance_price ?? q.advance_amount ?? 0),
+          is_work_completed: Boolean(q.is_work_completed ?? q.work_completed),
+          work_completed: Boolean(q.is_work_completed ?? q.work_completed),
+          is_invoiced: Boolean(q.is_invoiced),
           status: displayStatus,
           rejection_reason: q.rejection_reason || null,
         };
@@ -459,6 +478,9 @@ export default function Quotations() {
   const [quotationToDelete, setQuotationToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [showMobileSignOut, setShowMobileSignOut] = useState(false);
+  const [openCardMenuId, setOpenCardMenuId] = useState(null);
 
   // Open edit screen
   async function openEditModal(quotation) {
@@ -500,7 +522,25 @@ export default function Quotations() {
 
   // Open view details modal
   function openDetailsModal(quotation) {
-    setSelectedQuotation(quotation);
+    let fullQuotation = quotation;
+    try {
+      const rawAdvances = localStorage.getItem("iq_quotation_advances");
+      if (rawAdvances) {
+        const advMap = JSON.parse(rawAdvances);
+        const val = Number(
+          advMap[String(fullQuotation.quotation_id)] ??
+          advMap[String(fullQuotation.quotation_number)] ??
+          advMap[String(fullQuotation.id)] ??
+          0
+        );
+        if (val > 0 && !fullQuotation.advance_price) {
+          fullQuotation = { ...fullQuotation, advance_price: val, advance_amount: val };
+        }
+      }
+    } catch {
+      // ignore
+    }
+    setSelectedQuotation(fullQuotation);
     setShowDetailsModal(true);
   }
 
@@ -782,6 +822,20 @@ export default function Quotations() {
               </button>
             )}
 
+            <div className="qm-topbar-brand">
+              <img
+                src={logoUrl || "/logo.jpg"}
+                alt={mobileBrandName}
+                className="qm-topbar-brand-logo"
+                onError={(e) => {
+                  if (e.currentTarget.src !== window.location.origin + "/logo.jpg") {
+                    e.currentTarget.src = "/logo.jpg";
+                  }
+                }}
+              />
+              <span className="qm-topbar-brand-name">{mobileBrandName}</span>
+            </div>
+
             <div className="quotation-breadcrumb-wrap">
               <span className="quotation-breadcrumb">
                 <span className="quotation-breadcrumb-full">Dashboard / Quotations</span>
@@ -816,6 +870,17 @@ export default function Quotations() {
                 {userInitials}
               </span>
             </div>
+
+            {openSidebar && (
+              <button
+                type="button"
+                className="quotation-menu-button qm-right-menu-btn"
+                aria-label="Open navigation menu"
+                onClick={openSidebar}
+              >
+                <Menu size={20} />
+              </button>
+            )}
           </div>
         </header>
 
@@ -829,11 +894,19 @@ export default function Quotations() {
               </p>
             </div>
 
+            <span className="qm-welcome-date" title="Today's Date">
+              {new Intl.DateTimeFormat("en-US", {
+                month: "short",
+                day: "numeric",
+              }).format(new Date())}
+            </span>
+
             <button
               type="button"
               className="quotation-create-button"
               onClick={openCreateModal}
               title="Create new quotation"
+              aria-label="Create new quotation"
             >
               <Plus size={16} />
               <span>Create Quotation</span>
@@ -869,8 +942,40 @@ export default function Quotations() {
                 )}
               </label>
 
+              {/* Mobile-only horizontal scrollable Status Filter Pills */}
+              <div
+                className="qm-status-pills"
+                role="tablist"
+                aria-label="Filter quotations by status"
+              >
+                {statusOptions.map((opt) => {
+                  const isSelected = statusFilter === opt.value;
+                  const count = statusCounts[opt.value] ?? 0;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      className={`qm-status-pill ${isSelected ? "active" : ""}`}
+                      onClick={() => setStatusFilter(opt.value)}
+                    >
+                      {opt.value !== "All Statuses" && (
+                        <span
+                          className="qm-status-pill-dot"
+                          style={{ backgroundColor: opt.color }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{opt.value === "All Statuses" ? "All" : opt.label}</span>
+                      <span className="qm-status-pill-count">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* 1. Modern Status Filter Dropdown */}
-              <div className="quotation-dropdown-wrap" ref={statusDropdownRef}>
+              <div className="quotation-dropdown-wrap quotation-dropdown-wrap--status" ref={statusDropdownRef}>
                 <button
                   type="button"
                   className={`quotation-filter-btn ${statusDropdownOpen ? "active" : ""}`}
@@ -934,7 +1039,7 @@ export default function Quotations() {
               </div>
 
               {/* 2. Modern Date Filter Dropdown */}
-              <div className="quotation-dropdown-wrap" ref={dateDropdownRef}>
+              <div className="quotation-dropdown-wrap quotation-dropdown-wrap--date" ref={dateDropdownRef}>
                 <button
                   type="button"
                   className={`quotation-filter-btn ${dateDropdownOpen ? "active" : ""}`}
@@ -997,7 +1102,7 @@ export default function Quotations() {
               </div>
 
               {/* 3. Custom Date Range Dropdown */}
-              <div className="quotation-dropdown-wrap" ref={customDropdownRef}>
+              <div className="quotation-dropdown-wrap quotation-dropdown-wrap--custom" ref={customDropdownRef}>
                 <button
                   type="button"
                   className={`quotation-filter-btn ${customDropdownOpen || hasActiveCustomRange ? "active" : ""
@@ -1144,21 +1249,39 @@ export default function Quotations() {
                       <tr key={quotation.id || quotation.quotation_id}>
                         <td>
                           <div className="quotation-id-cell">
-                            <button
-                              type="button"
-                              className="quotation-id"
-                              style={{
-                                background: "none",
-                                border: "none",
-                                cursor: "pointer",
-                                textAlign: "left",
-                                padding: 0,
-                              }}
-                              title="Click to view quotation details and download PDF"
-                              onClick={() => openDetailsModal(quotation)}
-                            >
-                              {quotation.id}
-                            </button>
+                            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                              <button
+                                type="button"
+                                className="quotation-id"
+                                style={{
+                                  background: "none",
+                                  border: "none",
+                                  cursor: "pointer",
+                                  textAlign: "left",
+                                  padding: 0,
+                                }}
+                                title="Click to view quotation details and download PDF"
+                                onClick={() => openDetailsModal(quotation)}
+                              >
+                                {quotation.id}
+                              </button>
+                              {Boolean(quotation.is_invoiced || quotation.is_work_completed || quotation.work_completed) && (
+                                <span
+                                  className="work-completed-tick"
+                                  title="Invoice Created"
+                                  aria-label="Invoice Created"
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    color: "#16a34a",
+                                    lineHeight: 1,
+                                  }}
+                                >
+                                  <CheckCircle2 size={15} strokeWidth={2.4} />
+                                </span>
+                              )}
+                            </div>
                             <span className="quotation-id-date">
                               {formatDate(quotation.issuedDate)}
                             </span>
@@ -1442,6 +1565,333 @@ export default function Quotations() {
               </table>
             </div>
 
+            {/* Mobile-only modern Quotation Card List */}
+            <div className="qm-card-list" aria-label="Quotations mobile cards">
+              {filteredQuotations.map((quotation) => {
+                const StatusIcon = getStatusIcon(quotation.status);
+                const creatorRole = getCreatorRole(quotation);
+                const isSuper = String(creatorRole).toLowerCase().includes("super");
+                const statusSlug = (quotation.customer_status || "notsent")
+                  .toLowerCase()
+                  .replace(/\s+/g, "");
+                const isDownloadLocked = !isSuperAdmin && quotation.status !== "Approved";
+
+                const rawName = String(quotation.customer_name || quotation.clientName || "").trim();
+                const rawPhone = String(quotation.clientPhone || quotation.phone || quotation.customer_phone || "").trim();
+                const cleanName = (rawName && rawName !== "—" && rawName.toLowerCase() !== "not specified") ? rawName : "";
+                const hasPhone = Boolean(rawPhone);
+                const hasRealName = Boolean(cleanName && cleanName !== rawPhone);
+
+                let primaryText = "—";
+                let secondaryText = null;
+                let avatarContent = "?";
+
+                if (hasRealName && hasPhone) {
+                  primaryText = cleanName;
+                  secondaryText = rawPhone;
+                  avatarContent = cleanName.charAt(0).toUpperCase();
+                } else if (hasPhone && !hasRealName) {
+                  primaryText = rawPhone;
+                  secondaryText = null;
+                  avatarContent = <Phone size={13} />;
+                } else if (hasRealName && !hasPhone) {
+                  primaryText = cleanName;
+                  secondaryText = null;
+                  avatarContent = cleanName.charAt(0).toUpperCase();
+                }
+
+                const cardKey = quotation.quotation_id || quotation.id;
+                const isMenuOpen = openCardMenuId === cardKey;
+
+                return (
+                  <article
+                    key={cardKey}
+                    className={`qm-card ${isMenuOpen ? "qm-card--menu-open" : ""}`}
+                  >
+                    {/* Row 1 — Compact Header: ID on left, Status + 3-Dots Menu on right */}
+                    <div className="qm-card-header">
+                      <div className="qm-card-id-row">
+                        <button
+                          type="button"
+                          className="quotation-id qm-card-id"
+                          title="Click to view quotation details and download PDF"
+                          onClick={() => openDetailsModal(quotation)}
+                        >
+                          {quotation.id}
+                        </button>
+                        {Boolean(quotation.is_invoiced || quotation.is_work_completed || quotation.work_completed) && (
+                          <span
+                            className="work-completed-tick"
+                            title="Invoice Created"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              color: "#16a34a",
+                              lineHeight: 1,
+                            }}
+                          >
+                            <CheckCircle2 size={14} strokeWidth={2.4} />
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="qm-card-header-right">
+                        <span
+                          className={`quotation-status status-${(quotation.status || "")
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}`}
+                        >
+                          <StatusIcon size={10} />
+                          {quotation.status}
+                        </span>
+
+                        <div className="qm-card-menu-wrap">
+                          <button
+                            type="button"
+                            className={`qm-card-dots-btn ${isMenuOpen ? "active" : ""}`}
+                            aria-label={`Actions for ${quotation.id}`}
+                            aria-expanded={isMenuOpen}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenCardMenuId(isMenuOpen ? null : cardKey);
+                            }}
+                          >
+                            <MoreVertical size={15} />
+                          </button>
+
+                          {isMenuOpen && (
+                            <>
+                              <div
+                                className="qm-card-menu-backdrop"
+                                onClick={() => setOpenCardMenuId(null)}
+                              />
+                              <div
+                                className="qm-card-menu-dropdown"
+                                role="menu"
+                                aria-label={`Actions menu for ${quotation.id}`}
+                              >
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="qm-card-menu-item"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    openDetailsModal(quotation);
+                                  }}
+                                >
+                                  <Eye size={14} className="qm-menu-icon view" />
+                                  <span>View Details</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="qm-card-menu-item"
+                                  disabled={
+                                    downloadingId === cardKey || isDownloadLocked
+                                  }
+                                  title={
+                                    isDownloadLocked
+                                      ? "Available after Super Admin approval"
+                                      : "Download PDF"
+                                  }
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    handleDirectDownload(quotation);
+                                  }}
+                                >
+                                  <Download size={14} className="qm-menu-icon pdf" />
+                                  <span>
+                                    {isDownloadLocked ? "PDF (Approval Needed)" : "Download PDF"}
+                                  </span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="qm-card-menu-item"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    openEditModal(quotation);
+                                  }}
+                                >
+                                  <Pencil size={14} className="qm-menu-icon edit" />
+                                  <span>Edit</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="qm-card-menu-item"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    handleDuplicate(quotation);
+                                  }}
+                                >
+                                  <Copy size={14} className="qm-menu-icon copy" />
+                                  <span>Duplicate</span>
+                                </button>
+
+                                <div className="qm-card-menu-divider" />
+
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="qm-card-menu-item danger"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    handleDelete(quotation);
+                                  }}
+                                >
+                                  <Trash2 size={14} className="qm-menu-icon delete" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Row 2 — Compact Client, Phone/Project & Amount */}
+                    <div className="qm-card-body">
+                      <div
+                        className="qm-card-client"
+                        onClick={() => openDetailsModal(quotation)}
+                      >
+                        <div className="client-avatar qm-client-avatar">
+                          {avatarContent}
+                        </div>
+                        <div className="qm-client-info">
+                          <span className="qm-client-name" title={primaryText}>
+                            {primaryText}
+                          </span>
+                          {secondaryText && (
+                            <span className="qm-client-phone" title={secondaryText}>
+                              {secondaryText}
+                            </span>
+                          )}
+                          <span className="qm-card-project" title={quotation.project}>
+                            {quotation.project}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="qm-card-amount">
+                        <span className="qm-amount-currency">
+                          {quotation.currency || "LKR"}
+                        </span>
+                        <span className="qm-amount-value">
+                          {new Intl.NumberFormat("en-LK", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }).format(Number(quotation.total) || 0)}
+                        </span>
+                        <span className="qm-card-date" title="Quotation Date">
+                          <CalendarDays size={11} aria-hidden="true" />
+                          <span>{formatDate(quotation.issuedDate)}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Row 3 — Slim Meta Strip: Creator Role + Customer Status */}
+                    <div className="qm-card-meta">
+                      <span
+                        className={`quotation-creator-badge ${isSuper ? "super" : "admin"}`}
+                        title={
+                          quotation.created_by_name
+                            ? `${creatorRole} (${quotation.created_by_name})`
+                            : creatorRole
+                        }
+                      >
+                        <span className="quotation-creator-dot" aria-hidden="true" />
+                        <span className="quotation-creator-text">{creatorRole}</span>
+                      </span>
+
+                      <div
+                        className={`quotation-status-control status-${statusSlug}`}
+                        title="Update customer response"
+                      >
+                        <select
+                          value={quotation.customer_status || "Not Sent"}
+                          disabled={updatingStatusId === cardKey}
+                          onChange={(e) => handleCustomerStatusUpdate(quotation, e.target.value)}
+                          className={`quotation-status-select cust-status-badge status-${statusSlug}`}
+                          aria-label={`Customer status for ${quotation.id}`}
+                        >
+                          <option value="Not Sent">Not Sent</option>
+                          <option value="Sent to Customer">Sent</option>
+                          <option value="Customer Accepted">Accepted</option>
+                          <option value="Customer Rejected">Rejected</option>
+                        </select>
+                        <ChevronDown
+                          size={11}
+                          className="quotation-status-select-chevron"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+
+              {filteredQuotations.length === 0 && (
+                <div className="qm-empty-card">
+                  <div className="quotation-empty-state">
+                    <div className="empty-state-icon">
+                      <FileText size={29} />
+                    </div>
+
+                    <h3>
+                      {loadError
+                        ? "Unable to load quotations"
+                        : loading
+                          ? "Loading quotations..."
+                          : quotations.length === 0
+                            ? "No quotations yet"
+                            : "No matching quotations"}
+                    </h3>
+
+                    <p>
+                      {loadError
+                        ? "Check your connection or sign in again, then retry."
+                        : loading
+                          ? "Retrieving records from backend database..."
+                          : quotations.length === 0
+                            ? "Create your first quotation to get started."
+                            : "Try another search term or change your filters."}
+                    </p>
+
+                    {!loading && !loadError && quotations.length === 0 && (
+                      <button
+                        type="button"
+                        className="empty-create-button"
+                        onClick={openCreateModal}
+                      >
+                        <Plus size={17} />
+                        Create your first quotation
+                      </button>
+                    )}
+
+                    {!loading && quotations.length > 0 && (
+                      <button
+                        type="button"
+                        className="empty-create-button"
+                        onClick={() => {
+                          setSearchTerm("");
+                          setDateRange("all");
+                          setStatusFilter("All Statuses");
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Table Footer */}
             <div className="quotation-table-footer">
               <span>
@@ -1470,6 +1920,27 @@ export default function Quotations() {
           onEdit={(q) => {
             setShowDetailsModal(false);
             openEditModal(q);
+          }}
+          onUpdate={(updated) => {
+            if (updated) {
+              setQuotations((prev) =>
+                prev.map((item) =>
+                  (item.quotation_id && item.quotation_id === updated.quotation_id) ||
+                    item.id === updated.quotation_number
+                    ? {
+                      ...item,
+                      ...updated,
+                      is_work_completed: Boolean(
+                        updated.is_work_completed ?? updated.work_completed
+                      ),
+                      work_completed: Boolean(
+                        updated.is_work_completed ?? updated.work_completed
+                      ),
+                    }
+                    : item
+                )
+              );
+            }
           }}
         />
       )}
@@ -1541,6 +2012,174 @@ export default function Quotations() {
           </div>
         </div>
       )}
+
+      {/* Mobile-only Bottom Quick Access Bar & More Sheet */}
+      <div className="qm-bottom-nav-wrap">
+        <SignOutModal
+          isOpen={showMobileSignOut}
+          onClose={() => setShowMobileSignOut(false)}
+          onConfirm={() => {
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("authUser");
+            sessionStorage.removeItem("authToken");
+            sessionStorage.removeItem("authUser");
+            window.location.assign("/login");
+          }}
+        />
+
+        {mobileMoreOpen && (
+          <>
+            <button
+              type="button"
+              className="qm-more-backdrop"
+              aria-label="Close more options"
+              onClick={() => setMobileMoreOpen(false)}
+            />
+            <div
+              className="qm-more-sheet"
+              role="menu"
+              aria-label="More navigation options"
+            >
+              <div className="qm-more-header">
+                <div className="qm-more-user">
+                  <span className="qm-more-avatar">{userInitials}</span>
+                  <div className="qm-more-user-meta">
+                    <strong>{userRoleTitle}</strong>
+                    <span>More Options</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="qm-more-close"
+                  aria-label="Close more menu"
+                  onClick={() => setMobileMoreOpen(false)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="qm-more-list">
+                <NavLink
+                  to="/reports"
+                  className="qm-more-item"
+                  onClick={() => setMobileMoreOpen(false)}
+                >
+                  <BarChart3 size={17} />
+                  <span>Reports & Analytics</span>
+                </NavLink>
+
+                {isSuperAdmin && (
+                  <>
+                    <NavLink
+                      to="/super-admin/users"
+                      className="qm-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <Users size={17} />
+                      <span>User Management</span>
+                    </NavLink>
+                    <NavLink
+                      to="/super-admin/approvals"
+                      className="qm-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <CheckCircle2 size={17} />
+                      <span>Approvals</span>
+                    </NavLink>
+                    <NavLink
+                      to="/super-admin/settings"
+                      className="qm-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <Settings size={17} />
+                      <span>Company Settings</span>
+                    </NavLink>
+                    <NavLink
+                      to="/super-admin/audit-logs"
+                      className="qm-more-item"
+                      onClick={() => setMobileMoreOpen(false)}
+                    >
+                      <ClipboardList size={17} />
+                      <span>Audit Logs</span>
+                    </NavLink>
+                  </>
+                )}
+
+                <div className="qm-more-divider" />
+
+                <button
+                  type="button"
+                  className="qm-more-item qm-more-signout"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setShowMobileSignOut(true);
+                  }}
+                >
+                  <LogOut size={17} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        <nav className="qm-bottom-nav" aria-label="Mobile quick access">
+          <NavLink
+            to={isSuperAdmin ? "/super-admin-dashboard" : "/admin-dashboard"}
+            className={({ isActive }) =>
+              `qm-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <Home size={19} strokeWidth={2} />
+            <span>Overview</span>
+          </NavLink>
+
+          <NavLink
+            to={isSuperAdmin ? "/super-admin/customers" : "/admin/customers"}
+            className={({ isActive }) =>
+              `qm-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <Users size={19} strokeWidth={2} />
+            <span>Customers</span>
+          </NavLink>
+
+          <NavLink
+            to="/quotations"
+            className={({ isActive }) =>
+              `qm-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <FileText size={19} strokeWidth={2} />
+            <span>Quotations</span>
+          </NavLink>
+
+          <NavLink
+            to={isSuperAdmin ? "/super-admin/invoices" : "/admin/invoices"}
+            className={({ isActive }) =>
+              `qm-bottom-nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMobileMoreOpen(false)}
+          >
+            <Receipt size={19} strokeWidth={2} />
+            <span>Invoices</span>
+          </NavLink>
+
+          <button
+            type="button"
+            className={`qm-bottom-nav-item ${mobileMoreOpen ? "active" : ""}`}
+            aria-expanded={mobileMoreOpen}
+            aria-label="More navigation options"
+            onClick={() => setMobileMoreOpen((prev) => !prev)}
+          >
+            <Menu size={19} strokeWidth={2} />
+            <span>More</span>
+          </button>
+        </nav>
+      </div>
     </div>
   );
 }

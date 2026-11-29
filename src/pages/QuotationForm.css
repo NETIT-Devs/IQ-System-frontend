@@ -2008,11 +2008,9 @@
     gap: 10px;
   }
 
+  .qf-page-side-left,
   .qf-back-btn {
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border-radius: 10px;
+    display: none !important;
   }
 
   .qf-back-btn-text {
@@ -2024,6 +2022,7 @@
   }
 
   .qf-page-header {
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
@@ -2039,10 +2038,17 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
+    padding-right: 44px;
   }
 
   .qf-page-header-right {
     justify-content: flex-start;
+  }
+
+  .qf-page-header .qf-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
   }
 
   .qf-page-body {

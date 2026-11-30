@@ -230,54 +230,56 @@ export default function InvoiceTemplate({
           </span>
         </div>
 
-        <table className="invoice-doc-table">
-          <thead>
-            <tr>
-              <th className="col-num">#</th>
-              <th className="col-desc">ITEM / SERVICE DETAILS</th>
-              <th className="col-money">PRICE</th>
-              <th className="col-tax">TAX</th>
-              <th className="col-money">LINE TOTAL</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length > 0 ? (
-              items.map((item, idx) => {
-                const price = Number(item.unit_price ?? item.price ?? 0) || 0;
-                const taxRate = Number(item.tax_rate ?? item.taxRate ?? 0) || 0;
-                const lineTotal =
-                  item.line_total !== undefined && item.line_total !== null
-                    ? Number(item.line_total) || 0
-                    : price * (1 + taxRate / 100);
-
-                return (
-                  <tr key={item.id || item.invoice_item_id || idx}>
-                    <td className="col-num">{idx + 1}</td>
-                    <td>
-                      <div className="invoice-doc-item-name">
-                        {displayValue(item.item_name || item.name)}
-                      </div>
-                      {item.description && (
-                        <p className="invoice-doc-item-desc">{item.description}</p>
-                      )}
-                    </td>
-                    <td className="col-money">{formatMoney(price, currency)}</td>
-                    <td className="col-tax">{taxRate}%</td>
-                    <td className="col-money total">
-                      {formatMoney(lineTotal, currency)}
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
+        <div className="invoice-doc-table-wrap">
+          <table className="invoice-doc-table">
+            <thead>
               <tr>
-                <td colSpan={5} className="invoice-doc-empty">
-                  No invoice items specified.
-                </td>
+                <th className="col-num">#</th>
+                <th className="col-desc">ITEM / SERVICE DETAILS</th>
+                <th className="col-money">PRICE</th>
+                <th className="col-tax">TAX</th>
+                <th className="col-money">LINE TOTAL</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {items.length > 0 ? (
+                items.map((item, idx) => {
+                  const price = Number(item.unit_price ?? item.price ?? 0) || 0;
+                  const taxRate = Number(item.tax_rate ?? item.taxRate ?? 0) || 0;
+                  const lineTotal =
+                    item.line_total !== undefined && item.line_total !== null
+                      ? Number(item.line_total) || 0
+                      : price * (1 + taxRate / 100);
+
+                  return (
+                    <tr key={item.id || item.invoice_item_id || idx}>
+                      <td className="col-num">{idx + 1}</td>
+                      <td>
+                        <div className="invoice-doc-item-name">
+                          {displayValue(item.item_name || item.name)}
+                        </div>
+                        {item.description && (
+                          <p className="invoice-doc-item-desc">{item.description}</p>
+                        )}
+                      </td>
+                      <td className="col-money">{formatMoney(price, currency)}</td>
+                      <td className="col-tax">{taxRate}%</td>
+                      <td className="col-money total">
+                        {formatMoney(lineTotal, currency)}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={5} className="invoice-doc-empty">
+                    No invoice items specified.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* Left: Thank You + Notes + Terms | Right: Financial Summary + Signature */}

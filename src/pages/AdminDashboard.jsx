@@ -1,3 +1,4 @@
+import MobileBottomNav from "../components/MobileBottomNav";
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
@@ -27,6 +28,7 @@ import { getQuotations, getCustomers } from "../services/quotationService";
 import { getInvoices } from "../services/invoiceService";
 import { getAuthenticatedUser } from "../utils/authStorage";
 import { filterByOverviewPeriod } from "../utils/formatters";
+import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./AdminDashboard.css";
 
 // Summary cards .
@@ -477,7 +479,12 @@ function getInvoiceStatusBadge(inv) {
 
 // Main Admin Dashboard component.
 export default function AdminDashboard() {
-  const { openSidebar } = useOutletContext();
+  const { openSidebar } = useOutletContext() || {};
+  const { logoUrl, companyName } = useCompanyBranding();
+  const mobileBrandName =
+    companyName && companyName !== "Invoice & Quotation"
+      ? companyName
+      : "NetIT Technology";
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [quotations, setQuotations] = useState([]);
@@ -768,12 +775,27 @@ export default function AdminDashboard() {
         <div className="sa-topbar-left">
           <button
             type="button"
-            className="sa-menu-button"
+            className="sa-menu-button sa-left-menu-btn"
             aria-label="Open navigation menu"
             onClick={openSidebar}
           >
             <Menu size={20} />
           </button>
+
+          <div className="sa-topbar-brand">
+            <img
+              src={logoUrl || "/logo.jpg"}
+              alt={mobileBrandName}
+              className="sa-topbar-brand-logo"
+              onError={(e) => {
+                if (e.currentTarget.src !== window.location.origin + "/logo.jpg") {
+                  e.currentTarget.src = "/logo.jpg";
+                }
+              }}
+            />
+            <span className="sa-topbar-brand-name">{mobileBrandName}</span>
+          </div>
+
           <p className="sa-breadcrumb">
             <span className="sa-breadcrumb-full">Dashboard / Overview</span>
             <span className="sa-breadcrumb-short">Overview</span>
@@ -921,19 +943,39 @@ export default function AdminDashboard() {
           <div className="sa-header-profile" title="Admin">
             <span className="sa-profile-avatar" aria-label="Admin profile">A</span>
           </div>
+
+          {openSidebar && (
+            <button
+              type="button"
+              className="sa-menu-button sa-right-menu-btn"
+              aria-label="Open navigation menu"
+              onClick={openSidebar}
+            >
+              <Menu size={20} />
+            </button>
+          )}
         </div>
       </header>
 
       <div className="sa-dashboard-content">
         {/* Welcome bar: Title on left, Overview Period Filter on right */}
         <div className="sa-welcome-bar">
-          <div className="sa-welcome-text">
-            <h1>
-              Welcome to Admin Dashboard <span className="sa-wave-hand" role="img" aria-label="wave">👋</span>
-            </h1>
-            <p className="sa-subtitle">
-              Manage customers, quotations, invoices and payments.
-            </p>
+          <div className="sa-welcome-header-row">
+            <div className="sa-welcome-text">
+              <h1>
+                Welcome to Admin Dashboard <span className="sa-wave-hand" role="img" aria-label="wave">👋</span>
+              </h1>
+              <p className="sa-subtitle">
+                Manage customers, quotations, invoices and payments.
+              </p>
+            </div>
+
+            <span className="sa-welcome-date" title="Today's Date">
+              {new Intl.DateTimeFormat("en-US", {
+                month: "short",
+                day: "numeric",
+              }).format(new Date())}
+            </span>
           </div>
 
           <OverviewPeriodFilter value={dateRange} onChange={setDateRange} />
@@ -1378,6 +1420,7 @@ export default function AdminDashboard() {
           <span>Admin Workspace</span>
         </footer>
       </div>
+          <MobileBottomNav />
     </>
   );
 }

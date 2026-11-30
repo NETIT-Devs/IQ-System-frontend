@@ -398,6 +398,14 @@
   transition: all 0.18s ease;
 }
 
+.sa-topbar-brand {
+  display: none;
+}
+
+.sa-right-menu-btn {
+  display: none !important;
+}
+
 .sa-menu-button:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
@@ -430,6 +438,17 @@
   justify-content: flex-end;
   gap: 10px;
   flex-shrink: 0;
+}
+
+.sa-welcome-date {
+  display: none;
+}
+
+.sa-welcome-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 /* Welcome bar right below topbar: Title on left, Overview filter bar on right */
@@ -2517,7 +2536,7 @@
     color: #cbd5e1;
   }
 
-  .sa-layout .sa-sidebar .sa-nav-item > svg {
+  .sa-layout .sa-sidebar .sa-nav-item>svg {
     width: 17px;
     height: 17px;
     color: #93adc8;
@@ -2540,7 +2559,7 @@
     font-weight: 700;
   }
 
-  .sa-layout .sa-sidebar .sa-nav-item.active > svg {
+  .sa-layout .sa-sidebar .sa-nav-item.active>svg {
     color: #ffffff;
   }
 
@@ -2626,55 +2645,162 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    height: 56px;
-    min-height: 56px;
-    padding: 0 12px;
-    gap: 8px;
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
     background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
   }
 
+  [data-theme="dark"] .sa-topbar {
+    background: #0d1527 !important;
+    border-bottom: 1px solid #1a263d !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Left corner: company logo & name */
   .sa-topbar-left {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 8px !important;
+    margin: 0 !important;
     min-width: 0;
     flex-shrink: 1;
   }
 
-  .sa-menu-button {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    background: #ffffff;
-    border: 1.5px solid #e2e8f0;
-    color: #0b1932;
+  .sa-topbar-brand {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
   }
 
-  .sa-topbar-left .sa-breadcrumb {
-    color: #0b1932 !important;
-    font-size: 12px;
-    font-weight: 650;
+  .sa-topbar-brand-logo {
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .sa-topbar-brand-name {
+    font-size: 13px;
+    font-weight: 750;
+    color: #0f172a;
+    letter-spacing: -0.15px;
+    line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin: 0;
-    color: #ffffff;
   }
 
-  .sa-breadcrumb-full {
-    display: none;
+  [data-theme="dark"] .sa-topbar-brand-name {
+    color: #ffffff !important;
   }
 
-  .sa-breadcrumb-short {
-    display: inline;
+  .sa-topbar-left .sa-left-menu-btn,
+  .sa-topbar-left .sa-breadcrumb {
+    display: none !important;
   }
 
-  /* Single row on the right for all 4 header items: search icon, notif, date, profile */
+  .sa-topbar .sa-right-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .sa-topbar .sa-right-menu-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    color: #0f172a !important;
+    stroke: #0f172a !important;
+  }
+
+  [data-theme="dark"] .sa-topbar .sa-right-menu-btn {
+    background: #141f36 !important;
+    border: 1px solid #23334d !important;
+    color: #ffffff !important;
+  }
+
+  [data-theme="dark"] .sa-topbar .sa-right-menu-btn svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  /* Overview Page Mobile Sidebar Drawer opens from the RIGHT side */
+  .sa-layout .sa-sidebar {
+    inset: 0 0 0 auto !important;
+    left: auto !important;
+    right: 0 !important;
+    border-radius: 22px 0 0 22px !important;
+    border-right: none !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.18) !important;
+    transform: translateX(100%) !important;
+    visibility: hidden;
+    pointer-events: none;
+    box-shadow: -12px 0 40px rgba(4, 12, 28, 0.52);
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 250ms !important;
+  }
+
+  .sa-layout .sa-sidebar.sidebar-open {
+    transform: translateX(0) !important;
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s !important;
+  }
+
+  .sa-layout .sa-sidebar-overlay {
+    border-radius: 0 !important;
+  }
+
+  /* Right-side header icons & controls on mobile: remove toggle button box */
+  .sa-topbar .theme-toggle-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    margin-right: -4px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: none !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+  }
+
+  [data-theme="dark"] .sa-topbar .theme-toggle-btn {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    margin-right: -4px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: none !important;
+    color: #fbbf24 !important;
+    box-shadow: none !important;
+  }
+
+  .sa-topbar .theme-toggle-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+    stroke-width: 2.1 !important;
+  }
+
+  /* Single row on the right for all header items: search icon, notif, theme toggle, profile, menu */
   .sa-header-actions {
     display: flex;
     flex-direction: row;
@@ -2818,23 +2944,168 @@
     color: #ffffff;
   }
 
-  /* 3. Date badge in the heading */
+  /* Compact, User-Friendly Mobile Notification Dropdown (matching Quotations Page) */
+  .sa-topbar .notif-dropdown {
+    position: fixed !important;
+    top: 54px !important;
+    right: 10px !important;
+    left: auto !important;
+    width: min(302px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: min(350px, calc(100dvh - 125px)) !important;
+    border-radius: 14px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 14px 34px rgba(10, 25, 48, 0.22), 0 4px 10px rgba(10, 25, 48, 0.08) !important;
+    overflow: hidden !important;
+    z-index: 99999 !important;
+  }
+
+  [data-theme="dark"] .sa-topbar .notif-dropdown {
+    border-color: #1e293b !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .sa-topbar .notif-header {
+    padding: 9px 11px !important;
+    gap: 6px !important;
+    background: linear-gradient(135deg, #153462 0%, #1e4682 100%) !important;
+  }
+
+  [data-theme="dark"] .sa-topbar .notif-header {
+    background: linear-gradient(135deg, #10284b 0%, #173a6d 100%) !important;
+  }
+
+  .sa-topbar .notif-header h4 {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .sa-topbar .notif-header-actions {
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .sa-topbar .notif-mark-all-btn {
+    font-size: 9.5px !important;
+    font-weight: 600 !important;
+    padding: 2.5px 6px !important;
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+  }
+
+  .sa-topbar .notif-close-btn {
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 6px !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .sa-topbar .notif-close-btn svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .sa-topbar .notif-list {
+    max-height: min(260px, calc(100dvh - 205px)) !important;
+  }
+
+  .sa-topbar .notif-item {
+    padding: 8px 11px !important;
+    gap: 8px !important;
+  }
+
+  .sa-topbar .notif-icon {
+    width: 25px !important;
+    height: 25px !important;
+    border-radius: 7px !important;
+    margin-top: 1px !important;
+  }
+
+  .sa-topbar .notif-icon svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .sa-topbar .notif-top-row {
+    gap: 6px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .sa-topbar .notif-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+  }
+
+  .sa-topbar .notif-top-actions {
+    gap: 4px !important;
+  }
+
+  .sa-topbar .notif-time {
+    font-size: 9px !important;
+  }
+
+  .sa-topbar .notif-mark-single-btn,
+  .sa-topbar .notif-delete-single-btn {
+    width: 19px !important;
+    height: 19px !important;
+    border-radius: 5px !important;
+  }
+
+  .sa-topbar .notif-mark-single-btn svg,
+  .sa-topbar .notif-delete-single-btn svg {
+    width: 10.5px !important;
+    height: 10.5px !important;
+  }
+
+  .sa-topbar .notif-message {
+    font-size: 10.2px !important;
+    line-height: 1.35 !important;
+    margin: 0 0 4px !important;
+  }
+
+  .sa-topbar .notif-action-hint {
+    font-size: 9.5px !important;
+    padding: 1.5px 6px !important;
+    border-radius: 5px !important;
+    gap: 3px !important;
+  }
+
+  .sa-topbar .notif-action-hint svg {
+    width: 9.5px !important;
+    height: 9.5px !important;
+  }
+
+  .sa-topbar .notif-empty {
+    padding: 18px 12px !important;
+    font-size: 11px !important;
+  }
+
+  .sa-topbar .notif-footer {
+    padding: 6px 10px !important;
+  }
+
+  .sa-topbar .notif-clear-all-btn {
+    font-size: 10.5px !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
+    gap: 4px !important;
+  }
+
+  .sa-topbar .notif-clear-all-btn svg {
+    width: 11.5px !important;
+    height: 11.5px !important;
+  }
+
+  /* 3. Date badge in the heading - hidden on mobile topbar as it is placed in the welcome header row */
   .sa-header-date {
-    color: #0b1932 !important;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: auto;
-    padding: 0 4px;
-    font-size: 11px;
-    font-weight: 500;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    color: #ffffff;
-    box-shadow: none;
-    letter-spacing: 0.1px;
-    white-space: nowrap;
+    display: none !important;
   }
 
   .sa-date-full {
@@ -2862,31 +3133,243 @@
   }
 
   .sa-dashboard-content {
-    padding: 17px 13px 12px;
+    padding: 17px 13px calc(140px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* Welcome bar on mobile: text on top, Review Approvals button underneath */
+  /* Welcome bar on mobile: text on top matching Quotation page welcome heading, with sleek separator bar below */
   .sa-welcome-bar {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  [data-theme="dark"] .sa-welcome-bar {
+    border-bottom: 1px solid #1c2b47;
+  }
+
+  .sa-welcome-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .sa-welcome-date {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 650;
+    color: #0f172a;
+    white-space: nowrap;
+    line-height: 1.25;
+    padding-top: 3px;
+  }
+
+  [data-theme="dark"] .sa-welcome-date {
+    color: #ffffff !important;
   }
 
   .sa-welcome-text {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
 
   .sa-welcome-text h1 {
-    font-size: 19px;
-    line-height: 1.3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    color: #142746;
+    margin: 0;
+    gap: 2px;
+  }
+
+  .sa-welcome-title-second {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  [data-theme="dark"] .sa-welcome-text h1 {
+    color: #ffffff;
   }
 
   .sa-welcome-text .sa-subtitle {
-    font-size: 11px;
-    margin-top: 4px;
-    line-height: 1.5;
+    display: none !important;
+  }
+
+  .sa-welcome-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: nowrap !important;
+  }
+
+  .sa-welcome-actions .sa-period-filter {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .sa-welcome-actions .sa-period-bar {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 6px;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.28) !important;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-btn:hover,
+  .sa-welcome-actions .sa-period-dropdown-btn.open {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35) !important;
+  }
+
+  .sa-welcome-actions .sa-period-btn-icon {
+    color: #ffffff !important;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-chevron {
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-btn-left {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-btn-left span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #ffffff !important;
+  }
+
+  .sa-welcome-actions .sa-review-approvals-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.28) !important;
+  }
+
+  .sa-welcome-actions .sa-review-approvals-btn:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35) !important;
+  }
+
+  .sa-welcome-actions .sa-review-approvals-btn span:first-of-type {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #ffffff !important;
+  }
+
+  [data-theme="dark"] .sa-welcome-actions .sa-period-dropdown-btn,
+  [data-theme="dark"] .sa-welcome-actions .sa-review-approvals-btn {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #3b82f6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
+  }
+
+  [data-theme="dark"] .sa-welcome-actions .sa-period-dropdown-btn:hover,
+  [data-theme="dark"] .sa-welcome-actions .sa-period-dropdown-btn.open,
+  [data-theme="dark"] .sa-welcome-actions .sa-review-approvals-btn:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5) !important;
+  }
+
+  /* View Approval Queue button on mobile responsive - Professional Blue */
+  .sa-approval-panel .sa-full-button,
+  .sa-approval-panel .sa-secondary-button {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.28) !important;
+  }
+
+  .sa-approval-panel .sa-full-button:hover,
+  .sa-approval-panel .sa-secondary-button:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35) !important;
+  }
+
+  .sa-approval-panel .sa-full-button svg,
+  .sa-approval-panel .sa-secondary-button svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+
+  [data-theme="dark"] .sa-approval-panel .sa-full-button,
+  [data-theme="dark"] .sa-approval-panel .sa-secondary-button {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #3b82f6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
+  }
+
+  [data-theme="dark"] .sa-approval-panel .sa-full-button:hover,
+  [data-theme="dark"] .sa-approval-panel .sa-secondary-button:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5) !important;
   }
 
   .sa-approval-button {
@@ -3207,15 +3690,45 @@
 @media (max-width: 380px) {
   .sa-welcome-bar {
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
   }
 
   .sa-welcome-text h1 {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .sa-welcome-text .sa-subtitle {
-    font-size: 10.5px;
+    display: none !important;
+  }
+
+  .sa-welcome-date {
+    font-size: 11px;
+    padding-top: 2px;
+  }
+
+  .sa-welcome-actions {
+    gap: 6px !important;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-btn,
+  .sa-welcome-actions .sa-review-approvals-btn {
+    height: 36px !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+
+  .sa-topbar .theme-toggle-btn {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+  }
+
+  .sa-topbar .theme-toggle-btn svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
   .sa-topbar {
@@ -3223,20 +3736,31 @@
     gap: 5px;
   }
 
+  .sa-topbar-brand {
+    gap: 6px;
+  }
+
+  .sa-topbar-brand-logo {
+    width: 25px;
+    height: 25px;
+  }
+
+  .sa-topbar-brand-name {
+    font-size: 12px;
+  }
+
   .sa-topbar-left {
     gap: 5px;
   }
 
-  .sa-menu-button {
-    width: 34px;
-    height: 34px;
+  .sa-topbar .sa-right-menu-btn {
+    width: 30px !important;
+    height: 30px !important;
   }
 
-  .sa-topbar-left .sa-breadcrumb {
-    color: #0b1932 !important;
-    font-size: 11px;
-    max-width: 60px;
-    color: #ffffff;
+  .sa-topbar .sa-right-menu-btn svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
   .sa-header-actions {
@@ -3829,21 +4353,56 @@
 
 @media (max-width: 360px) {
   .sa-stats-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
   }
 
   .sa-stat-card {
-    min-height: 82px;
-    padding: 12px 14px;
+    min-height: auto !important;
+    padding: 9px 7px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+  }
+
+  .sa-stat-icon {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 7px !important;
+  }
+
+  .sa-stat-icon svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .sa-stat-content p {
+    font-size: 9.5px !important;
+    margin: 0 0 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .sa-stat-content h3 {
+    font-size: 13.5px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 }
 
 .sa-welcome-actions {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.sa-welcome-bar > .sa-period-filter {
+  margin-left: auto;
 }
 
 .sa-review-approvals-btn {
@@ -4000,6 +4559,7 @@
     opacity: 0;
     transform: translateY(-6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -4245,8 +4805,45 @@
 }
 
 @media (max-width: 420px) {
-  .sa-period-filter {
+  .sa-welcome-bar > .sa-period-filter {
     width: 100%;
+  }
+
+  .sa-welcome-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .sa-welcome-actions .sa-period-filter {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .sa-welcome-actions .sa-period-bar {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .sa-welcome-actions .sa-period-dropdown-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 8px !important;
+    font-size: 11.5px !important;
+    height: 37px !important;
+  }
+
+  .sa-welcome-actions .sa-review-approvals-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 8px !important;
+    font-size: 11.5px !important;
+    height: 37px !important;
   }
 
   .sa-period-bar {

@@ -1,0 +1,430 @@
+/* ==========================================================================
+   Mobile Bottom Navigation Bar & More Sheet (Global / All Pages)
+   Appears strictly on screens <= 768px across all dashboard pages:
+   Overview, Customers, Quotations, Invoices, Reports, User Management,
+   Approvals, Company Settings, and Audit Logs.
+   Matches the exact design and styling from Quotations/Invoices.
+   Desktop UI (> 768px) is completely unaffected (display: none).
+   ========================================================================== */
+
+/* Hidden on desktop (> 768px) */
+.qm-bottom-nav-wrap,
+.im-bottom-nav-wrap,
+.mobile-bottom-nav-wrap {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Ensure wrapper is visible on mobile across all pages */
+  .qm-bottom-nav-wrap,
+  .im-bottom-nav-wrap,
+  .mobile-bottom-nav-wrap {
+    display: block !important;
+    position: relative;
+    z-index: 9999;
+  }
+
+  /* Safe bottom padding on main dashboard content and page containers
+     so the fixed bottom bar never obscures cards, tables or action buttons */
+  .sa-main,
+  .sa-dashboard-content,
+  .cust-page,
+  .cust-content,
+  .reports-page,
+  .reports-content,
+  .um-page,
+  .approvals-page,
+  .audit-page,
+  .cs-page,
+  .cs-main-content {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Global Mobile Bottom Navigation Bar */
+  .qm-bottom-nav,
+  .im-bottom-nav,
+  .mobile-bottom-nav {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 9999 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 4px !important;
+    height: 54px !important;
+    padding: 5px 6px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    box-shadow:
+      0 10px 28px rgba(29, 78, 216, 0.36),
+      0 3px 10px rgba(15, 23, 42, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    pointer-events: auto !important;
+  }
+
+  [data-theme="dark"] .qm-bottom-nav,
+  [data-theme="dark"] .im-bottom-nav,
+  [data-theme="dark"] .mobile-bottom-nav {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #1e40af 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.55),
+      0 4px 12px rgba(29, 78, 216, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+
+  .qm-bottom-nav-item,
+  .im-bottom-nav-item,
+  .mobile-bottom-nav-item {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2.5px !important;
+    height: 42px !important;
+    padding: 4px 4px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.78) !important;
+    text-decoration: none !important;
+    font: inherit !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: background 0.2s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease !important;
+  }
+
+  .qm-bottom-nav-item svg,
+  .im-bottom-nav-item svg,
+  .mobile-bottom-nav-item svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    stroke: currentColor !important;
+    transition: transform 0.18s ease, color 0.18s ease !important;
+  }
+
+  .qm-bottom-nav-item span,
+  .im-bottom-nav-item span,
+  .mobile-bottom-nav-item span,
+  [data-theme="dark"] .qm-bottom-nav-item span,
+  [data-theme="dark"] .im-bottom-nav-item span,
+  [data-theme="dark"] .mobile-bottom-nav-item span {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0.1px !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+  }
+
+  .qm-bottom-nav-item.active,
+  .im-bottom-nav-item.active,
+  .mobile-bottom-nav-item.active {
+    background: rgba(255, 255, 255, 0.2) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 2px 8px rgba(15, 23, 42, 0.16) !important;
+  }
+
+  .qm-bottom-nav-item.active,
+  .qm-bottom-nav-item.active svg,
+  .qm-bottom-nav-item.active span,
+  .im-bottom-nav-item.active,
+  .im-bottom-nav-item.active svg,
+  .im-bottom-nav-item.active span,
+  .mobile-bottom-nav-item.active,
+  .mobile-bottom-nav-item.active svg,
+  .mobile-bottom-nav-item.active span,
+  [data-theme="dark"] .qm-bottom-nav-item.active span,
+  [data-theme="dark"] .im-bottom-nav-item.active span,
+  [data-theme="dark"] .mobile-bottom-nav-item.active span {
+    color: #ffffff !important;
+  }
+
+  .qm-bottom-nav-item.active span,
+  .im-bottom-nav-item.active span,
+  .mobile-bottom-nav-item.active span {
+    font-weight: 750 !important;
+  }
+
+  .qm-bottom-nav-item.active svg,
+  .im-bottom-nav-item.active svg,
+  .mobile-bottom-nav-item.active svg {
+    transform: translateY(-0.5px) !important;
+  }
+
+  .qm-bottom-nav-item.active::after,
+  .im-bottom-nav-item.active::after,
+  .mobile-bottom-nav-item.active::after {
+    display: none !important;
+  }
+
+  .qm-bottom-nav-item:active,
+  .im-bottom-nav-item:active,
+  .mobile-bottom-nav-item:active {
+    transform: scale(0.94) !important;
+  }
+
+  /* More Options Backdrop & Popup Sheet */
+  .qm-more-backdrop,
+  .im-more-backdrop,
+  .mobile-more-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9998 !important;
+    border: none !important;
+    padding: 0 !important;
+    background: rgba(8, 20, 40, 0.45) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
+    backdrop-filter: blur(2px) !important;
+    cursor: pointer !important;
+  }
+
+  .qm-more-sheet,
+  .im-more-sheet,
+  .mobile-more-sheet {
+    position: fixed !important;
+    right: 12px !important;
+    left: 12px !important;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 10000 !important;
+    max-width: 320px !important;
+    margin-left: auto !important;
+    border-radius: 16px !important;
+    background: linear-gradient(160deg, #132f59 0%, #1a3f75 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 18px 40px rgba(8, 20, 42, 0.45) !important;
+    overflow: hidden !important;
+    animation: qmMoreSheetEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  [data-theme="dark"] .qm-more-sheet,
+  [data-theme="dark"] .im-more-sheet,
+  [data-theme="dark"] .mobile-more-sheet {
+    background: linear-gradient(160deg, #0f2242 0%, #163360 100%) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  @keyframes qmMoreSheetEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .qm-more-header,
+  .im-more-header,
+  .mobile-more-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .qm-more-user,
+  .im-more-user,
+  .mobile-more-user {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+  }
+
+  .qm-more-avatar,
+  .im-more-avatar,
+  .mobile-more-avatar,
+  [data-theme="dark"] .qm-more-avatar,
+  [data-theme="dark"] .im-more-avatar,
+  [data-theme="dark"] .mobile-more-avatar {
+    display: grid !important;
+    place-items: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.4) !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+  }
+
+  .qm-more-user-meta,
+  .im-more-user-meta,
+  .mobile-more-user-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    line-height: 1.25 !important;
+  }
+
+  .qm-more-user-meta strong,
+  .im-more-user-meta strong,
+  .mobile-more-user-meta strong {
+    color: #ffffff !important;
+    font-size: 12.5px !important;
+    font-weight: 750 !important;
+  }
+
+  .qm-more-user-meta span,
+  .im-more-user-meta span,
+  .mobile-more-user-meta span,
+  [data-theme="dark"] .qm-more-user-meta span,
+  [data-theme="dark"] .im-more-user-meta span,
+  [data-theme="dark"] .mobile-more-user-meta span {
+    color: rgba(255, 255, 255, 0.68) !important;
+    font-size: 10.5px !important;
+    font-weight: 500 !important;
+  }
+
+  .qm-more-close,
+  .im-more-close,
+  .mobile-more-close {
+    display: grid !important;
+    place-items: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+  }
+
+  .qm-more-list,
+  .im-more-list,
+  .mobile-more-list {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 6px !important;
+    gap: 2px !important;
+  }
+
+  .qm-more-item,
+  .im-more-item,
+  .mobile-more-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-decoration: none !important;
+    text-align: left !important;
+    font: inherit !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+  }
+
+  .qm-more-item span,
+  .im-more-item span,
+  .mobile-more-item span,
+  [data-theme="dark"] .qm-more-item span,
+  [data-theme="dark"] .im-more-item span,
+  [data-theme="dark"] .mobile-more-item span {
+    color: inherit !important;
+  }
+
+  .qm-more-item svg,
+  .im-more-item svg,
+  .mobile-more-item svg {
+    flex-shrink: 0 !important;
+    color: #93c5fd !important;
+  }
+
+  .qm-more-item:hover,
+  .qm-more-item:active,
+  .im-more-item:hover,
+  .im-more-item:active,
+  .mobile-more-item:hover,
+  .mobile-more-item:active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+  }
+
+  .qm-more-divider,
+  .im-more-divider,
+  .mobile-more-divider {
+    height: 1px !important;
+    margin: 4px 8px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .qm-more-signout,
+  .im-more-signout,
+  .mobile-more-signout {
+    color: #fca5a5 !important;
+  }
+
+  .qm-more-signout svg,
+  .im-more-signout svg,
+  .mobile-more-signout svg {
+    color: #f87171 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .qm-bottom-nav,
+  .im-bottom-nav,
+  .mobile-bottom-nav {
+    left: 9px !important;
+    right: 9px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 50px !important;
+    padding: 4px 5px !important;
+    border-radius: 999px !important;
+  }
+
+  .qm-bottom-nav-item,
+  .im-bottom-nav-item,
+  .mobile-bottom-nav-item {
+    height: 40px !important;
+  }
+
+  .qm-bottom-nav-item svg,
+  .im-bottom-nav-item svg,
+  .mobile-bottom-nav-item svg {
+    width: 14.5px !important;
+    height: 14.5px !important;
+  }
+
+  .qm-bottom-nav-item span,
+  .im-bottom-nav-item span,
+  .mobile-bottom-nav-item span,
+  [data-theme="dark"] .qm-bottom-nav-item span,
+  [data-theme="dark"] .im-bottom-nav-item span,
+  [data-theme="dark"] .mobile-bottom-nav-item span {
+    font-size: 8.5px !important;
+  }
+}

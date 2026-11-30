@@ -1234,9 +1234,6 @@ export default function Invoices() {
                                 }`}
                             >
                               {formatDate(inv.due_date)}
-                              {isOverdue && (
-                                <span className="inv-overdue-pill">Overdue</span>
-                              )}
                             </span>
                           </td>
                           <td>
@@ -1474,6 +1471,35 @@ export default function Invoices() {
                               <CheckCircle2 size={14} strokeWidth={2.4} />
                             </span>
                           )}
+                          {canPay ? (
+                            <button
+                              type="button"
+                              className={`im-card-pay-btn ${payStatus === "Paid" ? "paid" : "due"}`}
+                              title={payStatus === "Paid" ? "View Payment History" : "Record Payment"}
+                              aria-label={`Record payment for ${invNum}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenPaymentModal(inv);
+                              }}
+                            >
+                              <CreditCard size={13} />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="im-card-pay-btn disabled"
+                              disabled
+                              title={
+                                payStatus === "Cancelled"
+                                  ? "Invoice Cancelled"
+                                  : "Available after approval"
+                              }
+                              aria-label="Payment unavailable"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <CreditCard size={13} />
+                            </button>
+                          )}
                         </div>
 
                         <div className="im-card-header-right">
@@ -1632,18 +1658,12 @@ export default function Invoices() {
                             )}
                             <span className="im-card-subref">
                               <span>{quoRef}</span>
-                              {inv.due_date && (
-                                <>
-                                  <span className="im-subref-dot" aria-hidden="true">•</span>
-                                  <span className={isOverdue ? "im-due-overdue" : ""}>
-                                    Due: {formatDate(inv.due_date)}
-                                  </span>
-                                </>
-                              )}
-                              {isOverdue && (
-                                <span className="inv-overdue-pill">Overdue</span>
-                              )}
                             </span>
+                            {inv.due_date && (
+                              <span className={`im-card-due ${isOverdue ? "im-due-overdue" : ""}`}>
+                                Due: {formatDate(inv.due_date)}
+                              </span>
+                            )}
                           </div>
                         </div>
 
@@ -1827,7 +1847,7 @@ export default function Invoices() {
       {/* Delete Confirmation Modal */}
       {invoiceToDelete && (
         <div
-          className="inv-modal-overlay"
+          className="inv-modal-overlay inv-delete-modal-overlay"
           onClick={() => !isDeleting && setInvoiceToDelete(null)}
         >
           <div

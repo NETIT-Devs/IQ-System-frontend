@@ -1,3 +1,4 @@
+import MobileBottomNav from "../components/MobileBottomNav";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext, useLocation } from "react-router-dom";
 import {
@@ -2557,6 +2558,7 @@ export default function Approvals() {
           </div>
         </div>
       )}
+          <MobileBottomNav />
     </main>
   );
 }

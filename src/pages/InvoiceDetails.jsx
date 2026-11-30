@@ -119,33 +119,45 @@ export default function InvoiceDetails({
       >
         {/* Top Action Bar */}
         <div className="inv-view-toolbar no-print">
-          <div className="inv-toolbar-left" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span className="inv-view-id">{invNum}</span>
-            {Boolean(
-              currentInvoice?.is_fully_paid ||
-              status.toLowerCase() === "paid" ||
-              (Number(currentInvoice?.total_amount || 0) > 0 &&
-                Number(currentInvoice?.balance_due ?? 0) <= 0 &&
-                Number(currentInvoice?.amount_paid || 0) >= Number(currentInvoice?.total_amount || 0))
-            ) && (
-                <span
-                  className="invoice-paid-tick"
-                  title="Payment Complete (Fully Paid)"
-                  aria-label="Payment Complete (Fully Paid)"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#16a34a",
-                    lineHeight: 1,
-                  }}
-                >
-                  <CheckCircle2 size={18} strokeWidth={2.4} />
-                </span>
-              )}
-            <span className={`inv-status-tag ${status.toLowerCase()}`}>
-              {status}
-            </span>
+          <div className="inv-toolbar-top-row">
+            <div className="inv-toolbar-left" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <span className="inv-view-id">{invNum}</span>
+              {Boolean(
+                currentInvoice?.is_fully_paid ||
+                status.toLowerCase() === "paid" ||
+                (Number(currentInvoice?.total_amount || 0) > 0 &&
+                  Number(currentInvoice?.balance_due ?? 0) <= 0 &&
+                  Number(currentInvoice?.amount_paid || 0) >= Number(currentInvoice?.total_amount || 0))
+              ) && (
+                  <span
+                    className="invoice-paid-tick"
+                    title="Payment Complete (Fully Paid)"
+                    aria-label="Payment Complete (Fully Paid)"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#16a34a",
+                      lineHeight: 1,
+                    }}
+                  >
+                    <CheckCircle2 size={18} strokeWidth={2.4} />
+                  </span>
+                )}
+              <span className={`inv-status-tag ${status.toLowerCase()}`}>
+                {status}
+              </span>
+            </div>
+
+            {/* Mobile close button (top-right next to invoice number) */}
+            <button
+              type="button"
+              className="inv-tb-close inv-tb-close-mobile"
+              onClick={onClose}
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
           </div>
 
           <div className="inv-toolbar-right">
@@ -183,10 +195,10 @@ export default function InvoiceDetails({
               </button>
             )}
 
-
+            {/* Desktop close button */}
             <button
               type="button"
-              className="inv-tb-close"
+              className="inv-tb-close inv-tb-close-desktop"
               onClick={onClose}
               aria-label="Close"
             >
@@ -207,53 +219,55 @@ export default function InvoiceDetails({
           {payments.length > 0 && (
             <div className="inv-payments-section">
               <h4>Recorded Payment History ({payments.length})</h4>
-              <table className="inv-payments-table">
-                <thead>
-                  <tr>
-                    <th>Payment ID</th>
-                    <th>Date</th>
-                    <th>Payment Method</th>
-                    <th>Reference #</th>
-                    <th>Status</th>
-                    <th>Description / Notes</th>
-                    <th style={{ textAlign: "right" }}>Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.map((p, pIdx) => {
-                    const pStatus = p.status || "Approved";
-                    const pColor =
-                      pStatus === "Approved"
-                        ? "#16a34a"
-                        : pStatus === "Rejected"
-                          ? "#dc2626"
-                          : "#d97706";
-                    return (
-                      <tr key={p.payment_id || pIdx}>
-                        <td style={{ fontWeight: 600 }}>
-                          {p.payment_number || `PAY-${p.payment_id}`}
-                        </td>
-                        <td>{formatDate(p.payment_date)}</td>
-                        <td>{p.payment_method || "Bank Transfer"}</td>
-                        <td>{p.reference_number || p.reference || "—"}</td>
-                        <td style={{ fontWeight: 700, color: pColor }}>
-                          {pStatus}
-                        </td>
-                        <td>{p.description || p.notes || "—"}</td>
-                        <td
-                          style={{
-                            textAlign: "right",
-                            fontWeight: 700,
-                            color: pColor,
-                          }}
-                        >
-                          {formatCurrency(p.amount, currency)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div className="inv-payments-table-wrap">
+                <table className="inv-payments-table">
+                  <thead>
+                    <tr>
+                      <th>Payment ID</th>
+                      <th>Date</th>
+                      <th>Payment Method</th>
+                      <th>Reference #</th>
+                      <th>Status</th>
+                      <th>Description / Notes</th>
+                      <th style={{ textAlign: "right" }}>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.map((p, pIdx) => {
+                      const pStatus = p.status || "Approved";
+                      const pColor =
+                        pStatus === "Approved"
+                          ? "#16a34a"
+                          : pStatus === "Rejected"
+                            ? "#dc2626"
+                            : "#d97706";
+                      return (
+                        <tr key={p.payment_id || pIdx}>
+                          <td style={{ fontWeight: 600 }}>
+                            {p.payment_number || `PAY-${p.payment_id}`}
+                          </td>
+                          <td>{formatDate(p.payment_date)}</td>
+                          <td>{p.payment_method || "Bank Transfer"}</td>
+                          <td>{p.reference_number || p.reference || "—"}</td>
+                          <td style={{ fontWeight: 700, color: pColor }}>
+                            {pStatus}
+                          </td>
+                          <td>{p.description || p.notes || "—"}</td>
+                          <td
+                            style={{
+                              textAlign: "right",
+                              fontWeight: 700,
+                              color: pColor,
+                            }}
+                          >
+                            {formatCurrency(p.amount, currency)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

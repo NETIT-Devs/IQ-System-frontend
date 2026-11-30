@@ -1,3 +1,4 @@
+import MobileBottomNav from "../components/MobileBottomNav";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
@@ -1407,6 +1408,7 @@ export default function UserManagement() {
           </div>
         </div>
       )}
+          <MobileBottomNav />
     </main>
   );
 }

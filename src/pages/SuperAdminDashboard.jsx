@@ -1,3 +1,4 @@
+import MobileBottomNav from "../components/MobileBottomNav";
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
@@ -27,6 +28,7 @@ import { getQuotations, getCustomers } from "../services/quotationService";
 import { getInvoices } from "../services/invoiceService";
 import { getPayments } from "../services/paymentService";
 import { filterByOverviewPeriod } from "../utils/formatters";
+import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./SuperAdminDashboard.css";
 
 const BUILT_PATHS = new Set([
@@ -371,13 +373,13 @@ function InvoiceStatusChart({ invoices = [] }) {
 
   const donutStyle = total
     ? {
-        background: `conic-gradient(
+      background: `conic-gradient(
           #199b69 0% ${paidEnd}%,
           #3478f6 ${paidEnd}% ${unpaidEnd}%,
           #df5454 ${unpaidEnd}% ${overdueEnd}%,
           #e4a72e ${overdueEnd}% 100%
         )`,
-      }
+    }
     : undefined;
 
   return (
@@ -482,7 +484,12 @@ function getInvoiceStatusBadge(inv) {
 
 // Main Super Admin Dashboard component.
 export default function SuperAdminDashboard() {
-  const { openSidebar } = useOutletContext();
+  const { openSidebar } = useOutletContext() || {};
+  const { logoUrl, companyName } = useCompanyBranding();
+  const mobileBrandName =
+    companyName && companyName !== "Invoice & Quotation"
+      ? companyName
+      : "NetIT Technology";
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [quotations, setQuotations] = useState([]);
@@ -788,12 +795,27 @@ export default function SuperAdminDashboard() {
         <div className="sa-topbar-left">
           <button
             type="button"
-            className="sa-menu-button"
+            className="sa-menu-button sa-left-menu-btn"
             aria-label="Open navigation menu"
             onClick={openSidebar}
           >
             <Menu size={20} />
           </button>
+
+          <div className="sa-topbar-brand">
+            <img
+              src={logoUrl || "/logo.jpg"}
+              alt={mobileBrandName}
+              className="sa-topbar-brand-logo"
+              onError={(e) => {
+                if (e.currentTarget.src !== window.location.origin + "/logo.jpg") {
+                  e.currentTarget.src = "/logo.jpg";
+                }
+              }}
+            />
+            <span className="sa-topbar-brand-name">{mobileBrandName}</span>
+          </div>
+
           <p className="sa-breadcrumb">
             <span className="sa-breadcrumb-full">Dashboard / Overview</span>
             <span className="sa-breadcrumb-short">Overview</span>
@@ -827,19 +849,39 @@ export default function SuperAdminDashboard() {
           <div className="sa-header-profile" title="Super Admin">
             <span className="sa-profile-avatar" aria-label="Super Admin profile">SA</span>
           </div>
+
+          {openSidebar && (
+            <button
+              type="button"
+              className="sa-menu-button sa-right-menu-btn"
+              aria-label="Open navigation menu"
+              onClick={openSidebar}
+            >
+              <Menu size={20} />
+            </button>
+          )}
         </div>
       </header>
 
       <div className="sa-dashboard-content">
         {/* Welcome bar: Title on left, Overview Period Filter on right */}
         <div className="sa-welcome-bar">
-          <div className="sa-welcome-text">
-            <h1>
-              Welcome to Super Admin Dashboard <span className="sa-wave-hand" role="img" aria-label="wave">👋</span>
-            </h1>
-            <p className="sa-subtitle">
-              Monitor your business operations and financial performance.
-            </p>
+          <div className="sa-welcome-header-row">
+            <div className="sa-welcome-text">
+              <h1>
+                <span>Welcome to Super Admin</span> <span className="sa-welcome-title-second">Dashboard <span className="sa-wave-hand" role="img" aria-label="wave">👋</span></span>
+              </h1>
+              <p className="sa-subtitle">
+                Monitor your business operations and financial performance.
+              </p>
+            </div>
+
+            <span className="sa-welcome-date" title="Today's Date">
+              {new Intl.DateTimeFormat("en-US", {
+                month: "short",
+                day: "numeric",
+              }).format(new Date())}
+            </span>
           </div>
 
           <div className="sa-welcome-actions">
@@ -1297,6 +1339,7 @@ export default function SuperAdminDashboard() {
           <span>Super Admin Workspace</span>
         </footer>
       </div>
+          <MobileBottomNav />
     </>
   );
 }

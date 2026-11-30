@@ -65,6 +65,10 @@
     gap: 12px;
 }
 
+.inv-toolbar-top-row {
+    display: contents;
+}
+
 .inv-toolbar-left {
     display: flex;
     align-items: center;
@@ -181,6 +185,18 @@
     cursor: pointer;
     transition: all 0.15s ease;
     margin-left: 6px;
+}
+
+.inv-tb-close-mobile {
+    display: none;
+}
+
+.inv-tb-close-desktop {
+    display: inline-flex;
+}
+
+.inv-payments-table-wrap {
+    width: 100%;
 }
 
 .inv-tb-close:hover {
@@ -986,15 +1002,123 @@
         border: none !important;
     }
 
+    /* Toolbar Mobile Layout */
     .inv-view-toolbar {
-        padding: 10px 14px;
-        flex-wrap: wrap;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 14px 12px;
+        gap: 10px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .inv-view-toolbar {
+        background: #111c34;
+        border-color: #1e293b;
+    }
+
+    .inv-toolbar-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
         gap: 8px;
     }
 
+    .inv-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .inv-view-id {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: 0.2px;
+    }
+
+    [data-theme="dark"] .inv-view-id {
+        color: #f1f5f9;
+    }
+
+    .inv-tb-close-desktop {
+        display: none !important;
+    }
+
+    .inv-tb-close-mobile {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #f1f5f9;
+        color: #475569;
+        cursor: pointer;
+        padding: 0;
+        margin: 0;
+        transition: all 0.15s ease;
+        flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .inv-tb-close-mobile {
+        background: #1e293b;
+        border-color: #334155;
+        color: #94a3b8;
+    }
+
+    .inv-tb-close-mobile:hover,
+    .inv-tb-close-mobile:active {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    [data-theme="dark"] .inv-tb-close-mobile:hover,
+    [data-theme="dark"] .inv-tb-close-mobile:active {
+        background: #334155;
+        color: #ffffff;
+    }
+
+    .inv-toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .inv-toolbar-right .inv-tb-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        height: 38px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+    .inv-toolbar-right .inv-tb-btn span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Modal Body Content */
     .inv-sheet-body {
         flex: 1 1 auto;
-        padding: 18px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+        padding: 10px 8px calc(24px + env(safe-area-inset-bottom, 0px));
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .inv-sheet-header {
@@ -1024,5 +1148,42 @@
     .inv-sheet-table th:nth-child(4),
     .inv-sheet-table td:nth-child(4) {
         display: none;
+    }
+
+    /* Payment History Mobile Responsive */
+    .inv-payments-section {
+        margin-top: 16px;
+        padding: 12px 10px;
+        border-radius: 8px;
+    }
+
+    .inv-payments-section h4 {
+        font-size: 12.5px;
+        margin-bottom: 8px;
+    }
+
+    .inv-payments-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+    }
+
+    [data-theme="dark"] .inv-payments-table-wrap {
+        border-color: #263554;
+    }
+
+    .inv-payments-table {
+        min-width: 580px;
+        width: 100%;
+        border: none;
+    }
+
+    .inv-payments-table th,
+    .inv-payments-table td {
+        padding: 8px 10px;
+        font-size: 11px;
+        white-space: nowrap;
     }
 }

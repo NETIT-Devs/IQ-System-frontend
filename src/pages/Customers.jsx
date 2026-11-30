@@ -1,3 +1,4 @@
+import MobileBottomNav from "../components/MobileBottomNav";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
@@ -21,6 +22,7 @@ import {
   MapPin,
   ChevronDown,
   Check,
+  MoreVertical,
 } from "lucide-react";
 import API_BASE_URL from "../services/api";
 import ThemeToggle from "../components/ThemeToggle";
@@ -35,6 +37,7 @@ import {
 import QuotationDetails from "./QuotationDetails";
 import InvoiceDetails from "./InvoiceDetails";
 import { getAuthenticatedUser } from "../utils/authStorage";
+import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Customers.css";
 
 const PINNED_STORAGE_KEY = "iq_pinned_daily_customers";
@@ -189,6 +192,11 @@ function getInvoiceApprovalStatus(inv) {
 
 export default function Customers() {
   const { openSidebar } = useOutletContext() || {};
+  const { logoUrl, companyName } = useCompanyBranding();
+  const mobileBrandName =
+    companyName && companyName !== "Invoice & Quotation"
+      ? companyName
+      : "NetIT Technology";
 
   const authUser = getAuthenticatedUser();
   const isSuperAdmin =
@@ -210,6 +218,7 @@ export default function Customers() {
   const [invoiceStatusFilter, setInvoiceStatusFilter] = useState("all"); // all | paid | partial | unpaid
   const [openFilterMenu, setOpenFilterMenu] = useState(null); // null | "type" | "status" | "quote" | "invoice"
   const filtersContainerRef = useRef(null);
+  const [openCardMenuId, setOpenCardMenuId] = useState(null); // null | customerId (for mobile 3-dots card menu)
   const [openBreakdown, setOpenBreakdown] = useState(null); // null | { customerId, type: "quotations" | "invoices", pinned, placement, top, bottom, left }
   const breakdownPopoverRef = useRef(null);
   const breakdownCloseTimerRef = useRef(null);
@@ -971,19 +980,33 @@ export default function Customers() {
 
   return (
     <div className="cust-page">
-      {/* Top Header Bar (Unchanged) */}
+      {/* Top Header Bar */}
       <header className="cust-topbar">
         <div className="cust-topbar-left">
           {openSidebar && (
             <button
               type="button"
-              className="cust-menu-button"
+              className="cust-menu-button cust-left-menu-btn"
               aria-label="Open sidebar"
               onClick={openSidebar}
             >
               <Menu size={20} />
             </button>
           )}
+
+          <div className="cust-topbar-brand">
+            <img
+              src={logoUrl || "/logo.jpg"}
+              alt={mobileBrandName}
+              className="cust-topbar-brand-logo"
+              onError={(e) => {
+                if (e.currentTarget.src !== window.location.origin + "/logo.jpg") {
+                  e.currentTarget.src = "/logo.jpg";
+                }
+              }}
+            />
+            <span className="cust-topbar-brand-name">{mobileBrandName}</span>
+          </div>
 
           <div className="cust-breadcrumb-wrap">
             <span className="cust-breadcrumb">Dashboard / Customers</span>
@@ -1009,18 +1032,38 @@ export default function Customers() {
               {userInitials}
             </span>
           </div>
+
+          {openSidebar && (
+            <button
+              type="button"
+              className="cust-menu-button cust-right-menu-btn"
+              aria-label="Open sidebar"
+              onClick={openSidebar}
+            >
+              <Menu size={20} />
+            </button>
+          )}
         </div>
       </header>
 
       <div className="cust-content">
-        {/* Welcome / Title Row right below topbar (Unchanged) */}
+        {/* Welcome / Title Row right below topbar */}
         <div className="cust-welcome-bar">
-          <div className="cust-welcome-text">
-            <h1>Customers &amp; Responses</h1>
-            <p className="cust-subtitle">
-              Monitor customer responses (Sent, Approved, Rejected) and daily
-              website clients.
-            </p>
+          <div className="cust-welcome-header-row">
+            <div className="cust-welcome-text">
+              <h1>Customers &amp; Responses</h1>
+              <p className="cust-subtitle">
+                Monitor customer responses (Sent, Approved, Rejected) and daily
+                website clients.
+              </p>
+            </div>
+
+            <span className="cust-welcome-date" title="Today's Date">
+              {new Intl.DateTimeFormat("en-US", {
+                month: "short",
+                day: "numeric",
+              }).format(new Date())}
+            </span>
           </div>
 
           {/* Add Customer button hidden per request
@@ -1211,133 +1254,7 @@ export default function Customers() {
               )}
             </div>
 
-            {/* 3. Quotations Status Dropdown */}
-            <div className="cust-dropdown-wrap">
-              <button
-                type="button"
-                className={`cust-dropdown-btn ${openFilterMenu === "quote" ? "active" : ""}`}
-                onClick={() =>
-                  setOpenFilterMenu((prev) => (prev === "quote" ? null : "quote"))
-                }
-                aria-expanded={openFilterMenu === "quote"}
-              >
-                <span className="cust-dropdown-label">
-                  {quoteStatusFilter === "accepted"
-                    ? "Approved / Accepted"
-                    : quoteStatusFilter === "sent"
-                      ? "Sent"
-                      : quoteStatusFilter === "rejected"
-                        ? "Rejected"
-                        : "All Quotations Status"}
-                </span>
-                <ChevronDown
-                  size={14}
-                  className={`cust-dropdown-chevron ${openFilterMenu === "quote" ? "open" : ""}`}
-                />
-              </button>
 
-              {openFilterMenu === "quote" && (
-                <div className="cust-dropdown-menu" role="listbox">
-                  <div className="cust-dropdown-header">
-                    <span>Filter by Quotations Status</span>
-                  </div>
-                  <div className="cust-dropdown-list">
-                    {[
-                      { value: "all", label: "All Quotations Status", color: "#64748b" },
-                      { value: "accepted", label: "Approved / Accepted", color: "#16a34a" },
-                      { value: "sent", label: "Sent", color: "#0284c7" },
-                      { value: "rejected", label: "Rejected", color: "#dc2626" },
-                    ].map((opt) => {
-                      const isSelected = quoteStatusFilter === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          className={`cust-dropdown-item ${isSelected ? "selected" : ""}`}
-                          onClick={() => {
-                            setQuoteStatusFilter(opt.value);
-                            setOpenFilterMenu(null);
-                          }}
-                        >
-                          <div className="cust-dropdown-item-left">
-                            <span
-                              className="cust-dropdown-dot"
-                              style={{ backgroundColor: opt.color }}
-                            />
-                            <span className="cust-dropdown-item-text">{opt.label}</span>
-                          </div>
-                          {isSelected && <Check size={14} className="cust-dropdown-check" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 4. Invoice Status Dropdown */}
-            <div className="cust-dropdown-wrap">
-              <button
-                type="button"
-                className={`cust-dropdown-btn ${openFilterMenu === "invoice" ? "active" : ""}`}
-                onClick={() =>
-                  setOpenFilterMenu((prev) => (prev === "invoice" ? null : "invoice"))
-                }
-                aria-expanded={openFilterMenu === "invoice"}
-              >
-                <span className="cust-dropdown-label">
-                  {invoiceStatusFilter === "paid"
-                    ? "Paid"
-                    : invoiceStatusFilter === "partial"
-                      ? "Partial"
-                      : invoiceStatusFilter === "unpaid"
-                        ? "Unpaid"
-                        : "All Invoice Status"}
-                </span>
-                <ChevronDown
-                  size={14}
-                  className={`cust-dropdown-chevron ${openFilterMenu === "invoice" ? "open" : ""}`}
-                />
-              </button>
-
-              {openFilterMenu === "invoice" && (
-                <div className="cust-dropdown-menu" role="listbox">
-                  <div className="cust-dropdown-header">
-                    <span>Filter by Invoice Status</span>
-                  </div>
-                  <div className="cust-dropdown-list">
-                    {[
-                      { value: "all", label: "All Invoice Status", color: "#64748b" },
-                      { value: "paid", label: "Paid", color: "#16a34a" },
-                      { value: "partial", label: "Partial", color: "#f59e0b" },
-                      { value: "unpaid", label: "Unpaid", color: "#dc2626" },
-                    ].map((opt) => {
-                      const isSelected = invoiceStatusFilter === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          className={`cust-dropdown-item ${isSelected ? "selected" : ""}`}
-                          onClick={() => {
-                            setInvoiceStatusFilter(opt.value);
-                            setOpenFilterMenu(null);
-                          }}
-                        >
-                          <div className="cust-dropdown-item-left">
-                            <span
-                              className="cust-dropdown-dot"
-                              style={{ backgroundColor: opt.color }}
-                            />
-                            <span className="cust-dropdown-item-text">{opt.label}</span>
-                          </div>
-                          {isSelected && <Check size={14} className="cust-dropdown-check" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         </section>
 
@@ -1609,6 +1526,252 @@ export default function Customers() {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile-only modern Customer Card List */}
+          <div className="cust-mobile-card-list" aria-label="Customers mobile cards">
+            {loading ? (
+              <div className="cust-mcard-empty">
+                Loading customer records from database...
+              </div>
+            ) : filteredCustomers.length === 0 ? (
+              <div className="cust-mcard-empty">
+                No customers found matching your search or filters.
+              </div>
+            ) : (
+              filteredCustomers.map((client) => {
+                const isRegular = client.isRegularCustomer;
+                const qTotal = client.total_quotations;
+                const invTotal = client.total_invoices;
+
+                return (
+                  <article key={`m-${client.customer_id}`} className="cust-mcard">
+                    {/* Top Row: Avatar + Name / Company on Left; Type Badge, Status & 3-Dots on Right */}
+                    <div className="cust-mcard-header">
+                      <div className="cust-mcard-client-wrap">
+                        <button
+                          type="button"
+                          className={`cust-star-btn ${isRegular ? "active" : ""}`}
+                          title={
+                            isRegular
+                              ? "Regular Customer (Click to unmark)"
+                              : "Mark as Regular Customer"
+                          }
+                          onClick={() =>
+                            togglePin(client.customer_id, isRegular)
+                          }
+                          aria-label={isRegular ? "Unmark regular customer" : "Mark as regular customer"}
+                        >
+                          <Star
+                            size={16}
+                            fill={isRegular ? "#f59e0b" : "none"}
+                          />
+                        </button>
+
+                        <div className="cust-table-avatar">
+                          {(client.customer_name || "C")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </div>
+
+                        <div className="cust-mcard-meta">
+                          <strong className="cust-mcard-name" title={client.customer_name}>
+                            {client.customer_name}
+                          </strong>
+                          <span className="cust-mcard-company" title={client.company_name || client.city || ""}>
+                            {client.company_name || client.city || "—"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="cust-mcard-header-right">
+                        <div className="cust-mcard-badges">
+                          {isRegular ? (
+                            <span className="cust-type-badge regular">
+                              <Star size={10} fill="currentColor" /> Regular
+                            </span>
+                          ) : (
+                            <span className="cust-type-badge new">New</span>
+                          )}
+
+                          <button
+                            type="button"
+                            className={`cust-status-badge ${client.status === "Active" ? "active" : "inactive"}`}
+                            onClick={() =>
+                              toggleCustomerActiveStatus(
+                                client.customer_id,
+                                client.status
+                              )
+                            }
+                            title="Click to toggle Active / Inactive status"
+                          >
+                            <span className="cust-status-dot" />
+                            {client.status}
+                          </button>
+                        </div>
+
+                        {/* 3-Dots Action Menu (View, Edit, Delete) */}
+                        <div className="cust-mcard-menu-wrap">
+                          <button
+                            type="button"
+                            className={`cust-mcard-dots-btn ${openCardMenuId === client.customer_id ? "active" : ""}`}
+                            aria-label={`Actions for ${client.customer_name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenCardMenuId((prev) =>
+                                prev === client.customer_id ? null : client.customer_id
+                              );
+                            }}
+                          >
+                            <MoreVertical size={16} />
+                          </button>
+
+                          {openCardMenuId === client.customer_id && (
+                            <>
+                              <div
+                                className="cust-mcard-menu-backdrop"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenCardMenuId(null);
+                                }}
+                              />
+                              <div className="cust-mcard-menu-dropdown" role="menu">
+                                <button
+                                  type="button"
+                                  className="cust-mcard-menu-item"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    setSelectedCustomerId(client.customer_id);
+                                  }}
+                                >
+                                  <Eye size={14} className="cust-menu-icon view" />
+                                  <span>View Details</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  className="cust-mcard-menu-item"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    setEditingCustomer({
+                                      customer_id: client.customer_id,
+                                      customer_name: client.customer_name || "",
+                                      company_name: client.company_name || "",
+                                      email: client.email || "",
+                                      phone: client.phone || "",
+                                      address: client.address || "",
+                                      city: client.city || "",
+                                      notes: client.notes || "",
+                                      customer_type: client.customer_type || "New",
+                                      status: client.status || "Active",
+                                    });
+                                  }}
+                                >
+                                  <Pencil size={14} className="cust-menu-icon edit" />
+                                  <span>Edit</span>
+                                </button>
+
+                                <div className="cust-mcard-menu-divider" />
+
+                                <button
+                                  type="button"
+                                  className="cust-mcard-menu-item danger"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenCardMenuId(null);
+                                    setCustomerToDelete(client);
+                                  }}
+                                >
+                                  <Trash2 size={14} className="cust-menu-icon delete" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Compact Modern Info & Counts Row */}
+                    <div className="cust-mcard-body-row">
+                      {(client.email || client.phone) ? (
+                        <div className="cust-mcard-contacts">
+                          {client.email ? (
+                            <a
+                              href={`mailto:${client.email}`}
+                              className="cust-mcard-contact-item"
+                              title={client.email}
+                            >
+                              <Mail size={11} color="#2563eb" />
+                              <span>{client.email}</span>
+                            </a>
+                          ) : null}
+                          {client.phone ? (
+                            <a
+                              href={`tel:${client.phone}`}
+                              className="cust-mcard-contact-item"
+                              title={client.phone}
+                            >
+                              <Phone size={11} color="#64748b" />
+                              <span>{client.phone}</span>
+                            </a>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {/* Quotation & Invoice Modern Compact Chips */}
+                      <div className="cust-mcard-counts-strip">
+                        <button
+                          type="button"
+                          data-breakdown-trigger="true"
+                          className={`cust-mcard-count-badge ${openBreakdown?.customerId === client.customer_id &&
+                              openBreakdown?.type === "quotations"
+                              ? "active"
+                              : ""
+                            }`}
+                          onClick={(e) =>
+                            handleToggleBreakdown(
+                              e,
+                              client.customer_id,
+                              "quotations"
+                            )
+                          }
+                          title="View quotation breakdown"
+                        >
+                          <FileText size={11} className="badge-icon" />
+                          <span className="badge-name">Quotes:</span>
+                          <strong className="badge-num">{qTotal}</strong>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-breakdown-trigger="true"
+                          className={`cust-mcard-count-badge ${openBreakdown?.customerId === client.customer_id &&
+                              openBreakdown?.type === "invoices"
+                              ? "active"
+                              : ""
+                            }`}
+                          onClick={(e) =>
+                            handleToggleBreakdown(
+                              e,
+                              client.customer_id,
+                              "invoices"
+                            )
+                          }
+                          title="View invoice breakdown"
+                        >
+                          <Receipt size={11} className="badge-icon" />
+                          <span className="badge-name">Invoices:</span>
+                          <strong className="badge-num">{invTotal}</strong>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
         </section>
 
         {/* Quotations / Invoices Breakdown Popover Box */}
@@ -1813,81 +1976,188 @@ export default function Customers() {
                     No quotations created for this customer yet.
                   </div>
                 ) : (
-                  <div className="cust-subtable-wrap">
-                    <table className="cust-table cust-subtable">
-                      <thead>
-                        <tr>
-                          <th>QUOTATION ID</th>
-                          <th>DATE</th>
-                          <th>AMOUNT</th>
-                          {isSuperAdmin && <th>CREATED BY</th>}
-                          <th>STATUS</th>
-                          <th>CUSTOMER RESPONSE</th>
-                          <th>VIEW</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {selectedCustomer.quotes.map((q) => {
-                          const qId = q.quotation_id || q.id;
-                          const custStatus = q.customer_status || "Not Sent";
-                          const isCustAccepted =
-                            custStatus === "Customer Accepted" ||
-                            custStatus === "Accepted";
-                          const isCustSent =
-                            custStatus === "Sent to Customer" ||
-                            custStatus === "Sent";
-                          const isCustRejected =
-                            custStatus === "Customer Rejected" ||
-                            custStatus === "Rejected";
+                  <>
+                    <div className="cust-subtable-wrap">
+                      <table className="cust-table cust-subtable">
+                        <thead>
+                          <tr>
+                            <th>QUOTATION ID</th>
+                            <th>DATE</th>
+                            <th>AMOUNT</th>
+                            {isSuperAdmin && <th>CREATED BY</th>}
+                            <th>STATUS</th>
+                            <th>CUSTOMER RESPONSE</th>
+                            <th>VIEW</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {selectedCustomer.quotes.map((q) => {
+                            const qId = q.quotation_id || q.id;
+                            const custStatus = q.customer_status || "Not Sent";
+                            const isCustAccepted =
+                              custStatus === "Customer Accepted" ||
+                              custStatus === "Accepted";
+                            const isCustSent =
+                              custStatus === "Sent to Customer" ||
+                              custStatus === "Sent";
+                            const isCustRejected =
+                              custStatus === "Customer Rejected" ||
+                              custStatus === "Rejected";
 
-                          return (
-                            <tr key={qId}>
-                              <td>
+                            return (
+                              <tr key={qId}>
+                                <td>
+                                  <strong className="cust-doc-id">
+                                    {q.quotation_number || `#${qId}`}
+                                  </strong>
+                                </td>
+                                <td>
+                                  {formatDisplayDate(
+                                    q.quotation_date ||
+                                    q.issuedDate ||
+                                    q.created_at
+                                  )}
+                                </td>
+                                <td>
+                                  <strong>
+                                    {formatCurrency(q.total_amount || q.total)}
+                                  </strong>
+                                </td>
+                                {isSuperAdmin && (
+                                  <td>
+                                    {(() => {
+                                      const role = String(q.created_by_role || "").toLowerCase();
+                                      const isSuper = role.includes("super") || q.created_by === 2;
+                                      const displayRole = isSuper ? "Super Admin" : "Admin";
+                                      return (
+                                        <span
+                                          style={{
+                                            display: "inline-block",
+                                            padding: "2px 6px",
+                                            fontSize: "10px",
+                                            fontWeight: "600",
+                                            lineHeight: "1.2",
+                                            whiteSpace: "nowrap",
+                                            borderRadius: "4px",
+                                            background: isSuper ? "#f5f3ff" : "#eff6ff",
+                                            color: isSuper ? "#6d28d9" : "#1d4ed8",
+                                            border: isSuper ? "1px solid #ddd6fe" : "1px solid #bfdbfe",
+                                          }}
+                                          title={q.created_by_name ? `${displayRole} (${q.created_by_name})` : displayRole}
+                                        >
+                                          {isSuper ? "Super Admin" : (q.created_by_name ? `Admin: ${q.created_by_name}` : "Admin")}
+                                        </span>
+                                      );
+                                    })()}
+                                  </td>
+                                )}
+                                <td>
+                                  <span
+                                    className={`quote-pill ${isCustAccepted
+                                      ? "approved"
+                                      : isCustRejected
+                                        ? "rejected"
+                                        : isCustSent
+                                          ? "sent"
+                                          : "total"
+                                      }`}
+                                  >
+                                    {isCustAccepted
+                                      ? "Accepted"
+                                      : isCustRejected
+                                        ? "Rejected"
+                                        : isCustSent
+                                          ? "Sent"
+                                          : q.status || "Draft"}
+                                  </span>
+                                </td>
+                                <td>
+                                  <div className="cust-response-btns">
+                                    {isCustAccepted ? (
+                                      <span className="cust-resp-btn accepted active">
+                                        Accepted
+                                      </span>
+                                    ) : isCustRejected ? (
+                                      <span className="cust-resp-btn rejected active">
+                                        Rejected
+                                      </span>
+                                    ) : isCustSent ? (
+                                      <span className="cust-resp-btn sent active">
+                                        Sent
+                                      </span>
+                                    ) : (
+                                      <span className="cust-resp-btn not-sent">
+                                        Not Sent
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="cust-doc-view-btn"
+                                    onClick={() => setViewingQuotation(q)}
+                                    title="View Quotation Details"
+                                  >
+                                    <Eye size={14} />
+                                    <span>View</span>
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile-only Quotation Cards for this Customer */}
+                    <div className="cust-subdoc-cards" aria-label="Customer quotations mobile cards">
+                      {selectedCustomer.quotes.map((q) => {
+                        const qId = q.quotation_id || q.id;
+                        const custStatus = q.customer_status || "Not Sent";
+                        const isCustAccepted =
+                          custStatus === "Customer Accepted" ||
+                          custStatus === "Accepted";
+                        const isCustSent =
+                          custStatus === "Sent to Customer" ||
+                          custStatus === "Sent";
+                        const isCustRejected =
+                          custStatus === "Customer Rejected" ||
+                          custStatus === "Rejected";
+
+                        return (
+                          <div key={`mq-${qId}`} className="cust-subdoc-card">
+                            <div className="cust-subdoc-card-top">
+                              <div className="cust-subdoc-id-group">
                                 <strong className="cust-doc-id">
                                   {q.quotation_number || `#${qId}`}
                                 </strong>
-                              </td>
-                              <td>
-                                {formatDisplayDate(
-                                  q.quotation_date ||
-                                  q.issuedDate ||
-                                  q.created_at
-                                )}
-                              </td>
-                              <td>
-                                <strong>
-                                  {formatCurrency(q.total_amount || q.total)}
-                                </strong>
-                              </td>
-                              {isSuperAdmin && (
-                                <td>
-                                  {(() => {
-                                    const role = String(q.created_by_role || "").toLowerCase();
-                                    const isSuper = role.includes("super") || q.created_by === 2;
-                                    const displayRole = isSuper ? "Super Admin" : "Admin";
-                                    return (
-                                      <span
-                                        style={{
-                                          display: "inline-block",
-                                          padding: "2px 6px",
-                                          fontSize: "10px",
-                                          fontWeight: "600",
-                                          lineHeight: "1.2",
-                                          whiteSpace: "nowrap",
-                                          borderRadius: "4px",
-                                          background: isSuper ? "#f5f3ff" : "#eff6ff",
-                                          color: isSuper ? "#6d28d9" : "#1d4ed8",
-                                          border: isSuper ? "1px solid #ddd6fe" : "1px solid #bfdbfe",
-                                        }}
-                                        title={q.created_by_name ? `${displayRole} (${q.created_by_name})` : displayRole}
-                                      >
-                                        {isSuper ? "Super Admin" : (q.created_by_name ? `Admin: ${q.created_by_name}` : "Admin")}
-                                      </span>
-                                    );
-                                  })()}
-                                </td>
-                              )}
-                              <td>
+                                <span className="cust-subdoc-date">
+                                  {formatDisplayDate(
+                                    q.quotation_date ||
+                                    q.issuedDate ||
+                                    q.created_at
+                                  )}
+                                </span>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="cust-subdoc-view-btn"
+                                onClick={() => setViewingQuotation(q)}
+                                title="View Quotation Details"
+                              >
+                                <Eye size={13} />
+                                <span>View</span>
+                              </button>
+                            </div>
+
+                            <div className="cust-subdoc-card-bottom">
+                              <strong className="cust-subdoc-amount">
+                                {formatCurrency(q.total_amount || q.total)}
+                              </strong>
+
+                              <div className="cust-subdoc-badges">
                                 <span
                                   className={`quote-pill ${isCustAccepted
                                     ? "approved"
@@ -1906,45 +2176,27 @@ export default function Customers() {
                                         ? "Sent"
                                         : q.status || "Draft"}
                                 </span>
-                              </td>
-                              <td>
-                                <div className="cust-response-btns">
-                                  {isCustAccepted ? (
-                                    <span className="cust-resp-btn accepted active">
-                                      Accepted
+
+                                {isSuperAdmin && (() => {
+                                  const role = String(q.created_by_role || "").toLowerCase();
+                                  const isSuper = role.includes("super") || q.created_by === 2;
+                                  const displayRole = isSuper ? "Super Admin" : "Admin";
+                                  return (
+                                    <span
+                                      className={`cust-subdoc-creator-badge ${isSuper ? "super" : "admin"}`}
+                                      title={q.created_by_name ? `${displayRole} (${q.created_by_name})` : displayRole}
+                                    >
+                                      {isSuper ? "Super Admin" : (q.created_by_name ? `Admin: ${q.created_by_name}` : "Admin")}
                                     </span>
-                                  ) : isCustRejected ? (
-                                    <span className="cust-resp-btn rejected active">
-                                      Rejected
-                                    </span>
-                                  ) : isCustSent ? (
-                                    <span className="cust-resp-btn sent active">
-                                      Sent
-                                    </span>
-                                  ) : (
-                                    <span className="cust-resp-btn not-sent">
-                                      Not Sent
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td>
-                                <button
-                                  type="button"
-                                  className="cust-doc-view-btn"
-                                  onClick={() => setViewingQuotation(q)}
-                                  title="View Quotation Details"
-                                >
-                                  <Eye size={14} />
-                                  <span>View</span>
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                                  );
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -1963,134 +2215,221 @@ export default function Customers() {
                     No invoices recorded for this customer yet.
                   </div>
                 ) : (
-                  <div className="cust-subtable-wrap">
-                    <table className="cust-table cust-subtable">
-                      <thead>
-                        <tr>
-                          <th>INVOICE ID</th>
-                          <th>DATE</th>
-                          <th>AMOUNT</th>
-                          {isSuperAdmin && <th>CREATED BY</th>}
-                          <th>STATUS</th>
-                          <th>PAYMENT STATUS</th>
-                          <th>VIEW</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {selectedCustomer.invoices.map((inv) => {
-                          const invKey = inv.invoice_key;
-                          const invClass = classifyInvoiceStatus(inv);
-                          const isPaid = invClass === "paid";
-                          const isPartial = invClass === "partial";
-                          const approvalStatus = getInvoiceApprovalStatus(inv);
-                          const approvalPillClass =
-                            approvalStatus === "Approved"
-                              ? "approved"
-                              : approvalStatus === "Rejected"
-                                ? "rejected"
-                                : approvalStatus === "Pending Approval"
-                                  ? "partial"
-                                  : "total";
+                  <>
+                    <div className="cust-subtable-wrap">
+                      <table className="cust-table cust-subtable">
+                        <thead>
+                          <tr>
+                            <th>INVOICE ID</th>
+                            <th>DATE</th>
+                            <th>AMOUNT</th>
+                            {isSuperAdmin && <th>CREATED BY</th>}
+                            <th>STATUS</th>
+                            <th>PAYMENT STATUS</th>
+                            <th>VIEW</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {selectedCustomer.invoices.map((inv) => {
+                            const invKey = inv.invoice_key;
+                            const invClass = classifyInvoiceStatus(inv);
+                            const isPaid = invClass === "paid";
+                            const isPartial = invClass === "partial";
+                            const approvalStatus = getInvoiceApprovalStatus(inv);
+                            const approvalPillClass =
+                              approvalStatus === "Approved"
+                                ? "approved"
+                                : approvalStatus === "Rejected"
+                                  ? "rejected"
+                                  : approvalStatus === "Pending Approval"
+                                    ? "partial"
+                                    : "total";
 
-                          return (
-                            <tr key={invKey}>
-                              <td>
+                            return (
+                              <tr key={invKey}>
+                                <td>
+                                  <strong className="cust-doc-id">
+                                    {inv.invoice_number || `#${invKey}`}
+                                  </strong>
+                                </td>
+                                <td>
+                                  {formatDisplayDate(
+                                    inv.invoice_date ||
+                                    inv.issue_date ||
+                                    inv.created_at
+                                  )}
+                                </td>
+                                <td>
+                                  <strong>
+                                    {formatCurrency(
+                                      inv.total_amount || inv.total || inv.amount
+                                    )}
+                                  </strong>
+                                </td>
+                                {isSuperAdmin && (
+                                  <td>
+                                    {(() => {
+                                      const role = String(inv.created_by_role || "").toLowerCase();
+                                      const isSuper = role.includes("super") || inv.created_by === 2;
+                                      const displayRole = isSuper ? "Super Admin" : "Admin";
+                                      return (
+                                        <span
+                                          style={{
+                                            display: "inline-block",
+                                            padding: "2px 6px",
+                                            fontSize: "10px",
+                                            fontWeight: "600",
+                                            lineHeight: "1.2",
+                                            whiteSpace: "nowrap",
+                                            borderRadius: "4px",
+                                            background: isSuper ? "#f5f3ff" : "#eff6ff",
+                                            color: isSuper ? "#6d28d9" : "#1d4ed8",
+                                            border: isSuper ? "1px solid #ddd6fe" : "1px solid #bfdbfe",
+                                          }}
+                                          title={
+                                            inv.created_by_name
+                                              ? `${displayRole} (${inv.created_by_name})`
+                                              : displayRole
+                                          }
+                                        >
+                                          {isSuper
+                                            ? "Super Admin"
+                                            : inv.created_by_name
+                                              ? `Admin: ${inv.created_by_name}`
+                                              : "Admin"}
+                                        </span>
+                                      );
+                                    })()}
+                                  </td>
+                                )}
+                                <td>
+                                  <span
+                                    className={`quote-pill ${approvalPillClass}`}
+                                    style={{ whiteSpace: "nowrap" }}
+                                  >
+                                    {approvalStatus}
+                                  </span>
+                                </td>
+                                <td>
+                                  <div className="cust-response-btns">
+                                    {isPaid ? (
+                                      <span className="cust-resp-btn accepted active">
+                                        Paid
+                                      </span>
+                                    ) : isPartial ? (
+                                      <span className="cust-resp-btn partial active">
+                                        Partial
+                                      </span>
+                                    ) : (
+                                      <span className="cust-resp-btn rejected active">
+                                        Unpaid
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="cust-doc-view-btn"
+                                    onClick={() => setViewingInvoice(inv)}
+                                    title="View Invoice Details"
+                                  >
+                                    <Eye size={14} />
+                                    <span>View</span>
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile-only Invoice Cards for this Customer */}
+                    <div className="cust-subdoc-cards" aria-label="Customer invoices mobile cards">
+                      {selectedCustomer.invoices.map((inv) => {
+                        const invKey = inv.invoice_key;
+                        const invClass = classifyInvoiceStatus(inv);
+                        const isPaid = invClass === "paid";
+                        const isPartial = invClass === "partial";
+                        const approvalStatus = getInvoiceApprovalStatus(inv);
+                        const approvalPillClass =
+                          approvalStatus === "Approved"
+                            ? "approved"
+                            : approvalStatus === "Rejected"
+                              ? "rejected"
+                              : approvalStatus === "Pending Approval"
+                                ? "partial"
+                                : "total";
+
+                        return (
+                          <div key={`minv-${invKey}`} className="cust-subdoc-card">
+                            <div className="cust-subdoc-card-top">
+                              <div className="cust-subdoc-id-group">
                                 <strong className="cust-doc-id">
                                   {inv.invoice_number || `#${invKey}`}
                                 </strong>
-                              </td>
-                              <td>
-                                {formatDisplayDate(
-                                  inv.invoice_date ||
-                                  inv.issue_date ||
-                                  inv.created_at
-                                )}
-                              </td>
-                              <td>
-                                <strong>
-                                  {formatCurrency(
-                                    inv.total_amount || inv.total || inv.amount
+                                <span className="cust-subdoc-date">
+                                  {formatDisplayDate(
+                                    inv.invoice_date ||
+                                    inv.issue_date ||
+                                    inv.created_at
                                   )}
-                                </strong>
-                              </td>
-                              {isSuperAdmin && (
-                                <td>
-                                  {(() => {
-                                    const role = String(inv.created_by_role || "").toLowerCase();
-                                    const isSuper = role.includes("super") || inv.created_by === 2;
-                                    const displayRole = isSuper ? "Super Admin" : "Admin";
-                                    return (
-                                      <span
-                                        style={{
-                                          display: "inline-block",
-                                          padding: "2px 6px",
-                                          fontSize: "10px",
-                                          fontWeight: "600",
-                                          lineHeight: "1.2",
-                                          whiteSpace: "nowrap",
-                                          borderRadius: "4px",
-                                          background: isSuper ? "#f5f3ff" : "#eff6ff",
-                                          color: isSuper ? "#6d28d9" : "#1d4ed8",
-                                          border: isSuper ? "1px solid #ddd6fe" : "1px solid #bfdbfe",
-                                        }}
-                                        title={
-                                          inv.created_by_name
-                                            ? `${displayRole} (${inv.created_by_name})`
-                                            : displayRole
-                                        }
-                                      >
-                                        {isSuper
-                                          ? "Super Admin"
-                                          : inv.created_by_name
-                                            ? `Admin: ${inv.created_by_name}`
-                                            : "Admin"}
-                                      </span>
-                                    );
-                                  })()}
-                                </td>
-                              )}
-                              <td>
+                                </span>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="cust-subdoc-view-btn"
+                                onClick={() => setViewingInvoice(inv)}
+                                title="View Invoice Details"
+                              >
+                                <Eye size={13} />
+                                <span>View</span>
+                              </button>
+                            </div>
+
+                            <div className="cust-subdoc-card-bottom">
+                              <strong className="cust-subdoc-amount">
+                                {formatCurrency(
+                                  inv.total_amount || inv.total || inv.amount
+                                )}
+                              </strong>
+
+                              <div className="cust-subdoc-badges">
                                 <span
                                   className={`quote-pill ${approvalPillClass}`}
-                                  style={{ whiteSpace: "nowrap" }}
                                 >
                                   {approvalStatus}
                                 </span>
-                              </td>
-                              <td>
-                                <div className="cust-response-btns">
-                                  {isPaid ? (
-                                    <span className="cust-resp-btn accepted active">
-                                      Paid
-                                    </span>
-                                  ) : isPartial ? (
-                                    <span className="cust-resp-btn partial active">
-                                      Partial
-                                    </span>
-                                  ) : (
-                                    <span className="cust-resp-btn rejected active">
-                                      Unpaid
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td>
-                                <button
-                                  type="button"
-                                  className="cust-doc-view-btn"
-                                  onClick={() => setViewingInvoice(inv)}
-                                  title="View Invoice Details"
+
+                                <span
+                                  className={`cust-resp-btn ${isPaid ? "accepted" : isPartial ? "partial" : "rejected"} active`}
+                                  style={{ fontSize: "9.5px", padding: "2px 6px" }}
                                 >
-                                  <Eye size={14} />
-                                  <span>View</span>
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                                  {isPaid ? "Paid" : isPartial ? "Partial" : "Unpaid"}
+                                </span>
+
+                                {isSuperAdmin && (() => {
+                                  const role = String(inv.created_by_role || "").toLowerCase();
+                                  const isSuper = role.includes("super") || inv.created_by === 2;
+                                  const displayRole = isSuper ? "Super Admin" : "Admin";
+                                  return (
+                                    <span
+                                      className={`cust-subdoc-creator-badge ${isSuper ? "super" : "admin"}`}
+                                      title={inv.created_by_name ? `${displayRole} (${inv.created_by_name})` : displayRole}
+                                    >
+                                      {isSuper ? "Super Admin" : (inv.created_by_name ? `Admin: ${inv.created_by_name}` : "Admin")}
+                                    </span>
+                                  );
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -2331,9 +2670,9 @@ export default function Customers() {
               </button>
             </div>
             <div className="cust-modal-body">
-              <p style={{ margin: 0, fontSize: "13.5px", color: "#334155", lineHeight: 1.6 }}>
+              <p className="cust-delete-msg">
                 Are you sure you want to remove{" "}
-                <strong style={{ color: "#0b1932" }}>
+                <strong className="cust-delete-target">
                   {customerToDelete.customer_name}
                 </strong>
                 {customerToDelete.company_name
@@ -2531,6 +2870,7 @@ export default function Customers() {
           </div>
         </div>
       )}
+      <MobileBottomNav />
     </div>
   );
 }

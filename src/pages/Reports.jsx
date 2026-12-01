@@ -25,6 +25,7 @@ import API_BASE_URL from "../services/api";
 import ThemeToggle from "../components/ThemeToggle";
 import { getAuthenticatedUser } from "../utils/authStorage";
 import { filterByOverviewPeriod } from "../utils/formatters";
+import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Report.css";
 
 // Backend report endpoints (seamlessly utilized when backend developer adds them)
@@ -485,6 +486,15 @@ function StatusBadge({ status }) {
 
 export default function Reports() {
   const { openSidebar } = useOutletContext() || {};
+  const { companyName, logoUrl } = useCompanyBranding();
+  const mobileBrandName =
+    companyName && companyName !== "Invoice & Quotation"
+      ? companyName
+      : "NetIT Technology";
+  const formattedMobileDate = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+  }).format(new Date());
 
   const authUser = getAuthenticatedUser();
   const isSuperAdmin =
@@ -1032,6 +1042,20 @@ export default function Reports() {
             </button>
           )}
 
+          <div className="reports-topbar-brand">
+            <img
+              src={logoUrl || "/logo.jpg"}
+              alt={mobileBrandName}
+              className="reports-topbar-brand-logo"
+              onError={(e) => {
+                if (e.currentTarget.src !== window.location.origin + "/logo.jpg") {
+                  e.currentTarget.src = "/logo.jpg";
+                }
+              }}
+            />
+            <span className="reports-topbar-brand-name">{mobileBrandName}</span>
+          </div>
+
           <div className="reports-breadcrumb-wrap">
             <span className="reports-breadcrumb">Dashboard / Reports</span>
           </div>
@@ -1060,7 +1084,28 @@ export default function Reports() {
         {/* Welcome / Heading Row right below topbar */}
         <div className="reports-welcome-bar">
           <div className="reports-welcome-text">
-            <h1>Reports &amp; Analytics</h1>
+            <div className="reports-welcome-heading-row">
+              <h1>Reports &amp; Analytics</h1>
+              <div className="reports-mobile-meta">
+                <span className="reports-mobile-date" title="Today's Date">
+                  {formattedMobileDate}
+                </span>
+                <button
+                  type="button"
+                  className="reports-refresh-button reports-mobile-refresh-btn"
+                  onClick={fetchReports}
+                  disabled={loading}
+                  title="Refresh reports"
+                  aria-label="Refresh reports"
+                >
+                  {loading ? (
+                    <LoaderCircle size={15} className="reports-spin" />
+                  ) : (
+                    <RefreshCw size={15} />
+                  )}
+                </button>
+              </div>
+            </div>
             <p className="reports-subtitle">
               Track system financial performance, active quotations, and client billing analytics.
             </p>
@@ -1226,9 +1271,8 @@ export default function Reports() {
                       type="button"
                       role="option"
                       aria-selected={selectedPeriod === "custom"}
-                      className={`report-dropdown-item ${
-                        selectedPeriod === "custom" || customExpanded ? "selected" : ""
-                      }`}
+                      className={`report-dropdown-item ${selectedPeriod === "custom" || customExpanded ? "selected" : ""
+                        }`}
                       onClick={() => {
                         setDraftStart(customRange.startDate);
                         setDraftEnd(customRange.endDate);
@@ -1675,7 +1719,7 @@ export default function Reports() {
           </>
         )}
       </div>
-          <MobileBottomNav />
+      <MobileBottomNav />
     </main>
   );
 }

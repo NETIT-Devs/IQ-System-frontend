@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { NavLink, useOutletContext } from "react-router-dom";
 import {
   Receipt,
@@ -1845,50 +1846,52 @@ export default function Invoices() {
       )}
 
       {/* Delete Confirmation Modal */}
-      {invoiceToDelete && (
-        <div
-          className="inv-modal-overlay inv-delete-modal-overlay"
-          onClick={() => !isDeleting && setInvoiceToDelete(null)}
-        >
+      {invoiceToDelete &&
+        createPortal(
           <div
-            className="inv-modal-card confirm-delete"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
+            className="inv-modal-overlay inv-delete-modal-overlay"
+            onClick={() => !isDeleting && setInvoiceToDelete(null)}
           >
-            <div className="inv-delete-icon-box">
-              <Trash2 size={26} color="#dc2626" />
-            </div>
-            <h3>Delete Invoice</h3>
-            <p>
-              Are you sure you want to delete invoice{" "}
-              <strong>
-                {invoiceToDelete.invoice_number ||
-                  `INV-${invoiceToDelete.invoice_id}`}
-              </strong>
-              ? This action cannot be undone.
-            </p>
+            <div
+              className="inv-modal-card confirm-delete"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+            >
+              <div className="inv-delete-icon-box">
+                <Trash2 size={26} color="#dc2626" />
+              </div>
+              <h3>Delete Invoice</h3>
+              <p>
+                Are you sure you want to delete invoice{" "}
+                <strong>
+                  {invoiceToDelete.invoice_number ||
+                    `INV-${invoiceToDelete.invoice_id}`}
+                </strong>
+                ? This action cannot be undone.
+              </p>
 
-            <div className="inv-modal-actions centered">
-              <button
-                type="button"
-                className="inv-btn-secondary"
-                onClick={() => setInvoiceToDelete(null)}
-                disabled={isDeleting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="inv-btn-danger"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Deleting..." : "Delete Invoice"}
-              </button>
+              <div className="inv-modal-actions centered">
+                <button
+                  type="button"
+                  className="inv-btn-secondary"
+                  onClick={() => setInvoiceToDelete(null)}
+                  disabled={isDeleting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="inv-btn-danger"
+                  onClick={handleConfirmDelete}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Deleting..." : "Delete Invoice"}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Mobile-only Bottom Quick Access Bar & More Sheet */}
       <div className="im-bottom-nav-wrap">

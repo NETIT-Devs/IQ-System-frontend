@@ -1340,55 +1340,8 @@
 
 @media (max-width: 900px) {
 
-  /* Parent wrappers on mobile / tablet to ensure 100% full screen */
-  .sa-layout .sa-main:has(.inv-form-page),
-  .sa-layout .sa-main:has(.inv-modal-overlay),
-  .sa-layout:has(.inv-form-page) .sa-main,
-  .sa-layout:has(.inv-modal-overlay) .sa-main {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    padding: 0 !important;
-    min-width: 0 !important;
-  }
-
-  .sa-layout:has(.inv-form-page),
-  .sa-layout:has(.inv-modal-overlay) {
-    overflow-x: clip !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-  }
-
-  /* Full screen page shell */
-  .inv-form-page {
-    padding: 0 !important;
-    margin: 0 !important;
-    min-height: 100vh !important;
-    min-height: 100dvh !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    overflow-x: hidden !important;
-    background: #f8fafc !important;
-  }
-
-  .inv-form-page-layout {
-    display: block !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  .inv-form-page-side-left,
-  .inv-screen-back-btn,
-  .inv-form-page-side-right {
-    display: none !important;
-  }
-
-  /* Full screen modal overlay */
-  .inv-modal-overlay {
+  /* Full screen modal overlay (Invoice Form modal only) */
+  .inv-modal-overlay:has(.inv-modal-container) {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;
@@ -2284,4 +2237,326 @@
 [data-theme="dark"] .inv-customer-search-clear:hover {
   color: #f87171;
   background-color: rgba(239, 68, 68, 0.15);
+}
+
+/* Mobile Responsive Polish (Invoice Form Only): Full-Width Centered Viewport Layout */
+@media (max-width: 768px) {
+  .sa-layout .sa-main:has(.inv-form-page),
+  .sa-layout .sa-main:has(.inv-modal-overlay),
+  .sa-layout:has(.inv-form-page) .sa-main,
+  .sa-layout:has(.inv-modal-overlay) .sa-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .sa-layout:has(.inv-form-page),
+  .sa-layout:has(.inv-modal-overlay) {
+    overflow-x: clip !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  .inv-form-page-side-left,
+  .inv-screen-back-btn,
+  .inv-form-page-side-right {
+    display: none !important;
+  }
+
+  /* Pin Create New Invoice page cleanly to the mobile viewport so no parent sidebar/margin can shift it */
+  .inv-form-page {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    z-index: 9999 !important;
+    background: #eef2f7 !important;
+    box-sizing: border-box !important;
+  }
+
+  .inv-form-page-layout,
+  .inv-modal-overlay:has(.inv-modal-container) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 10px 10px 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    background: #eef2f7 !important;
+    box-sizing: border-box !important;
+  }
+
+  .inv-form-page-container,
+  .inv-modal-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    border-radius: 14px !important;
+    border: 1px solid #dce4f0 !important;
+    box-shadow: 0 8px 24px rgba(11, 25, 50, 0.09) !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+  }
+
+  [data-theme="dark"] .inv-form-page,
+  [data-theme="dark"] .inv-form-page-layout,
+  [data-theme="dark"] .inv-modal-overlay:has(.inv-modal-container) {
+    background: #060b16 !important;
+  }
+
+  [data-theme="dark"] .inv-form-page-container,
+  [data-theme="dark"] .inv-modal-container {
+    background: #0d1527 !important;
+    border: 1px solid #1e2c4a !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .inv-modal-header,
+  .inv-form-page-container .inv-modal-header {
+    padding: 13px 14px !important;
+    gap: 8px !important;
+  }
+
+  .inv-header-title,
+  .inv-form-page-container .inv-header-title {
+    padding-right: 4px !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+
+  .inv-header-title > div {
+    min-width: 0 !important;
+  }
+
+  .inv-header-title h3,
+  .inv-header-title p {
+    overflow-wrap: anywhere;
+  }
+
+  /* Wide balanced body padding inside centered card */
+  .inv-modal-body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px 10px !important;
+    gap: 11px !important;
+    box-sizing: border-box !important;
+  }
+
+  .inv-form-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px 11px !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+  }
+
+  /* Prevent CSS Grid blowout from long select options or inputs */
+  .inv-grid-2,
+  .inv-grid-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .inv-col-span-2,
+  .inv-col-span-3 {
+    grid-column: 1 / -1 !important;
+  }
+
+  .inv-form-field,
+  .inv-date-input-wrap,
+  .inv-customer-search-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .inv-form-field input,
+  .inv-form-field select,
+  .inv-form-field textarea,
+  .inv-select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .inv-form-field input[type="date"] {
+    display: block !important;
+    min-height: 38px !important;
+  }
+
+  /* Invoice Items mobile cards: full usable width + Unit Price & Tax % side by side */
+  .inv-items-table-wrap,
+  .inv-items-table,
+  .inv-items-table tbody {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .inv-items-table tbody {
+    gap: 10px !important;
+  }
+
+  .inv-items-table tbody tr {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
+    gap: 9px !important;
+    padding: 12px 10px !important;
+    border-radius: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .inv-items-table tbody td {
+    min-width: 0 !important;
+  }
+
+  .inv-items-table tbody td:nth-child(3) {
+    grid-column: 1 / 2 !important;
+  }
+
+  .inv-items-table tbody td:nth-child(4) {
+    grid-column: 2 / 3 !important;
+  }
+
+  .inv-items-table tbody td:nth-child(6) {
+    top: 9px !important;
+    right: 9px !important;
+  }
+
+  .inv-table-input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Calculation & Summary cards full width */
+  .inv-calc-container,
+  .inv-calc-left,
+  .inv-overview-card,
+  .inv-calc-summary {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .inv-overview-card,
+  .inv-calc-summary {
+    padding: 11px 10px !important;
+  }
+
+  .inv-calc-row,
+  .inv-calc-total,
+  .inv-calc-balance,
+  .inv-calc-status-row {
+    gap: 8px !important;
+  }
+
+  .inv-calc-row strong,
+  .inv-calc-total strong,
+  .inv-calc-balance strong {
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* Footer actions inside centered card */
+  .inv-modal-footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 12px 16px !important;
+    margin-top: 0 !important;
+    gap: 8px !important;
+  }
+
+  .inv-footer-right-actions {
+    width: 100% !important;
+    gap: 8px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .inv-form-page-layout,
+  .inv-modal-overlay:has(.inv-modal-container) {
+    padding: 8px 8px 20px !important;
+  }
+
+  .inv-form-page-container,
+  .inv-modal-container {
+    border-radius: 12px !important;
+  }
+
+  .inv-modal-header,
+  .inv-form-page-container .inv-modal-header {
+    padding: 12px 11px !important;
+  }
+
+  .inv-modal-body {
+    padding: 10px 8px !important;
+    gap: 9px !important;
+  }
+
+  .inv-form-section {
+    padding: 11px 9px !important;
+    border-radius: 9px !important;
+  }
+
+  .inv-items-table tbody tr {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    padding: 11px 9px !important;
+  }
+
+  .inv-items-table tbody td:nth-child(3) {
+    grid-column: 1 / 2 !important;
+  }
+
+  .inv-items-table tbody td:nth-child(4) {
+    grid-column: 2 / 3 !important;
+  }
+
+  .inv-modal-footer {
+    padding: 11px 10px 14px !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .inv-items-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .inv-items-table tbody td:nth-child(3),
+  .inv-items-table tbody td:nth-child(4) {
+    grid-column: 1 / -1 !important;
+  }
 }

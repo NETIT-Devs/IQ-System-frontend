@@ -840,11 +840,11 @@ export default function UserManagement() {
       {/* Add New Admin Modal */}
       {showAddModal && (
         <div
-          className="um-modal-overlay"
+          className="um-modal-overlay um-add-modal-overlay"
           onClick={() => !submitting && setShowAddModal(false)}
         >
           <div
-            className="um-modal-card"
+            className="um-modal-card um-add-modal-card"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="um-modal-header">
@@ -986,11 +986,11 @@ export default function UserManagement() {
       {/* Edit Admin Modal */}
       {editingUser && (
         <div
-          className="um-modal-overlay"
+          className="um-modal-overlay um-edit-modal-overlay"
           onClick={() => !editSubmitting && setEditingUser(null)}
         >
           <div
-            className="um-modal-card"
+            className="um-modal-card um-edit-modal-card"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="um-modal-header">

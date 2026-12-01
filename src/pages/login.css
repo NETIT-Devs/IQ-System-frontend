@@ -624,149 +624,252 @@
     .login-page {
         min-height: 100vh;
         min-height: 100dvh;
-        align-items: center;
-        justify-content: center;
-        padding: 12px;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 0;
     }
 
     .login-layout {
-        display: block;
+        display: flex;
+        flex-direction: column;
         width: 100%;
-        max-width: 350px;
-        min-height: auto;
-        margin: auto;
+        max-width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        border: 0;
         border-radius: 0;
-        overflow: hidden;
+        box-shadow: none;
+        overflow-x: hidden;
     }
 
     .login-intro {
+        display: flex;
+        flex-shrink: 0;
+        width: 100%;
+        min-height: clamp(200px, 28dvh, 255px);
+    }
+
+    .intro-content {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+        justify-content: center;
+        align-items: flex-start;
+        text-align: left;
+        padding: clamp(26px, 4.5dvh, 42px) 22px clamp(42px, 6dvh, 56px);
+    }
+
+    .brand-header {
+        justify-content: flex-start;
+        gap: 11px;
+        padding-right: 48px;
+    }
+
+    .brand-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brand-name {
+        text-align: left;
+        gap: 2px;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    .brand-name span:last-child {
+        font-size: 11px;
+    }
+
+    .intro-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: clamp(18px, 3dvh, 28px);
+    }
+
+    .intro-eyebrow,
+    .intro-description,
+    .feature-list,
+    .intro-footer {
         display: none;
     }
 
-    /* Slightly increase the mobile card height using padding. */
+    .intro-copy h1 {
+        font-size: 25px;
+        line-height: 1.22;
+        letter-spacing: -0.4px;
+    }
+
+    .intro-accent {
+        width: 38px;
+        height: 3.5px;
+        border-radius: 999px;
+        margin: 13px 0 0;
+    }
+
+    /* Rounded white login sheet directly below the blue hero header. */
     .login-panel {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        justify-content: center;
         width: 100%;
         min-height: auto;
-        padding: 52px 20px 34px;
+        margin-top: -18px;
+        padding: clamp(28px, 4dvh, 42px) 22px clamp(20px, 3dvh, 32px);
+        border-radius: 24px 24px 0 0;
+        box-shadow: 0 -8px 24px rgba(4, 17, 42, 0.16);
     }
 
     .login-form-container {
         width: 100%;
-        max-width: 310px;
+        max-width: 380px;
+        margin: 0 auto;
     }
 
     .secure-label {
-        top: 14px;
-        right: 13px;
-        gap: 5px;
-        font-size: 8px;
-    }
-
-    .login-heading {
-        margin-bottom: 22px;
-    }
-
-    .login-heading h2 {
-        font-size: 23px;
-        letter-spacing: -0.4px;
-    }
-
-    .login-heading p {
-        margin-top: 7px;
-        font-size: 10px;
-        line-height: 1.6;
-    }
-
-    .login-form {
-        gap: 14px;
-    }
-
-    .form-field {
-        gap: 5px;
-    }
-
-    .form-field label {
-        font-size: 10px;
-    }
-
-    .input-wrapper {
-        min-height: 40px;
-    }
-
-    .input-wrapper input {
-        height: 38px;
-        padding: 0 8px;
-        font-size: 14px;
-    }
-
-    .input-icon {
-        width: 15px;
-        height: 15px;
-        margin-left: 9px;
-    }
-
-    .password-toggle {
-        width: 34px;
-        height: 38px;
-    }
-
-    .login-options {
-        gap: 8px;
-    }
-
-    .remember-option,
-    .forgot-link {
+        top: 12px;
+        right: 20px;
+        gap: 4px;
         font-size: 9px;
     }
 
-    .remember-option input {
+    .secure-label svg {
         width: 13px;
         height: 13px;
     }
 
+    .login-heading {
+        margin-bottom: clamp(16px, 2.8dvh, 26px);
+    }
+
+    .login-heading h2 {
+        font-size: 24px;
+        line-height: 1.25;
+        letter-spacing: -0.4px;
+    }
+
+    .login-heading p {
+        margin-top: 6px;
+        font-size: 12.5px;
+        line-height: 1.45;
+    }
+
+    .login-form {
+        gap: clamp(12px, 2dvh, 18px);
+    }
+
+    .form-field {
+        gap: 6px;
+    }
+
+    .form-field label {
+        font-size: 12px;
+    }
+
+    .input-wrapper {
+        min-height: clamp(42px, 5.5dvh, 48px);
+        border-radius: 11px;
+    }
+
+    .input-wrapper input {
+        height: clamp(40px, 5.2dvh, 46px);
+        padding: 0 10px;
+        font-size: 13.5px;
+    }
+
+    .input-icon {
+        width: 16px;
+        height: 16px;
+        margin-left: 12px;
+    }
+
+    .password-toggle {
+        width: 38px;
+        height: clamp(40px, 5.2dvh, 46px);
+        border-radius: 0 11px 11px 0;
+    }
+
+    .password-toggle svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .login-options {
+        gap: 8px;
+        margin-top: 0;
+    }
+
+    .remember-option,
+    .forgot-link {
+        font-size: 11.5px;
+    }
+
+    .remember-option {
+        gap: 6px;
+    }
+
+    .remember-option input {
+        width: 15px;
+        height: 15px;
+    }
+
     .login-error {
-        padding: 9px;
-        font-size: 10px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        font-size: 11.5px;
     }
 
     .sign-in-button {
-        min-height: 42px;
-        padding: 10px 12px;
-        font-size: 11px;
+        min-height: clamp(44px, 5.8dvh, 50px);
+        margin-top: 2px;
+        padding: 10px 16px;
+        border-radius: 11px;
+        font-size: 14px;
     }
 
     .access-notice {
-        gap: 8px;
+        gap: 9px;
         margin-top: 2px;
-        padding: 11px 8px;
+        padding: clamp(9px, 1.5dvh, 13px) 12px;
+        border-radius: 10px;
     }
 
     .notice-icon {
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
+    }
+
+    .notice-icon svg {
+        width: 17px;
+        height: 17px;
     }
 
     .notice-content p {
-        font-size: 9px;
+        font-size: 10.5px;
+        line-height: 1.4;
     }
 
     .notice-content span {
-        margin-top: 3px;
-        font-size: 8px;
+        margin-top: 2px;
+        font-size: 9.5px;
+        line-height: 1.4;
     }
 
     .login-bottom-label {
-        gap: 6px;
-        margin-top: 18px;
+        gap: 7px;
+        margin-top: clamp(18px, 3dvh, 28px);
     }
 
     .login-bottom-label span {
-        width: 16px;
+        width: 20px;
     }
 
     .login-bottom-label p {
-        font-size: 6px;
-        letter-spacing: 0.4px;
+        font-size: 8.5px;
+        letter-spacing: 0.6px;
     }
 
     .login-panel-footer {
@@ -776,24 +879,48 @@
 
 /* Keep the login card responsive on very small mobile screens. */
 @media (max-width: 360px) {
-    .login-page {
-        padding: 8px;
+    .login-intro {
+        min-height: clamp(175px, 26dvh, 220px);
     }
 
-    .login-layout {
-        max-width: 320px;
+    .intro-content {
+        padding: 20px 18px 34px;
+    }
+
+    .brand-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .brand-name {
+        font-size: 13.5px;
+    }
+
+    .brand-name span:last-child {
+        font-size: 10px;
+    }
+
+    .intro-copy {
+        margin-top: 14px;
+    }
+
+    .intro-copy h1 {
+        font-size: 21px;
+    }
+
+    .intro-accent {
+        width: 32px;
+        margin-top: 10px;
     }
 
     .login-panel {
-        padding: 46px 16px 28px;
-    }
-
-    .login-form-container {
-        max-width: 100%;
+        margin-top: -16px;
+        padding: 24px 16px 18px;
+        border-radius: 20px 20px 0 0;
     }
 
     .login-heading {
-        margin-bottom: 19px;
+        margin-bottom: 14px;
     }
 
     .login-heading h2 {
@@ -801,11 +928,15 @@
     }
 
     .login-heading p {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .login-form {
-        gap: 12px;
+        gap: 10px;
+    }
+
+    .form-field label {
+        font-size: 11.5px;
     }
 
     .input-wrapper {
@@ -814,39 +945,44 @@
 
     .input-wrapper input {
         height: 36px;
-        font-size: 14px;
+        font-size: 13px;
     }
 
     .password-toggle {
-        width: 32px;
+        width: 36px;
         height: 36px;
-    }
-
-    .login-options {
-        align-items: center;
-        gap: 6px;
     }
 
     .remember-option,
     .forgot-link {
-        font-size: 8px;
+        font-size: 10.5px;
+    }
+
+    .sign-in-button {
+        min-height: 40px;
+        padding: 9px 14px;
+        font-size: 13px;
     }
 
     .access-notice {
-        gap: 7px;
-        padding: 10px 7px;
+        gap: 8px;
+        padding: 8px 10px;
     }
 
     .notice-content p {
-        font-size: 8px;
+        font-size: 10px;
     }
 
     .notice-content span {
-        font-size: 7px;
+        font-size: 9px;
     }
 
     .login-bottom-label {
-        margin-top: 15px;
+        margin-top: 14px;
+    }
+
+    .login-bottom-label p {
+        font-size: 7.5px;
     }
 }
 

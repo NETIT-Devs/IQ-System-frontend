@@ -289,3 +289,55 @@
   color: #1f2937 !important;
   box-shadow: none !important;
 }
+
+/* Mobile responsive only: Admin Dashboard overview All Time period button in professional blue */
+@media (max-width: 768px) {
+  .sa-topbar .sa-search-container.admin-mobile-hide-search {
+    display: none !important;
+  }
+
+  .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.28) !important;
+  }
+
+  .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn:hover,
+  .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn.open {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35) !important;
+  }
+
+  .sa-welcome-bar > .sa-period-filter .sa-period-btn-icon {
+    color: #ffffff !important;
+  }
+
+  .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-chevron {
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn-left span {
+    color: #ffffff !important;
+  }
+
+  [data-theme="dark"] .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    background-color: #1e40af !important;
+    border: 1px solid #3b82f6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.35) !important;
+  }
+
+  [data-theme="dark"] .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn:hover,
+  [data-theme="dark"] .sa-welcome-bar > .sa-period-filter .sa-period-dropdown-btn.open {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    background-color: #1d4ed8 !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+  }
+}

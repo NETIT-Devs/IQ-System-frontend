@@ -1288,7 +1288,7 @@ export default function Approvals() {
             </div>
 
             <div className="approval-table-wrap">
-              <table className="approval-table">
+              <table className="approval-table approval-table-doc">
                 <thead>
                   <tr>
                     <th>Quotation Number</th>
@@ -1595,7 +1595,7 @@ export default function Approvals() {
             </div>
 
             <div className="approval-table-wrap">
-              <table className="approval-table">
+              <table className="approval-table approval-table-doc">
                 <thead>
                   <tr>
                     <th>Invoice Number</th>
@@ -1902,7 +1902,7 @@ export default function Approvals() {
             </div>
 
             <div className="approval-table-wrap">
-              <table className="approval-table">
+              <table className="approval-table approval-table-payment">
                 <thead>
                   <tr>
                     <th>Payment #</th>

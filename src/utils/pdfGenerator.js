@@ -508,6 +508,16 @@ export async function createQuotationPdfDoc(
     quotation.customer?.name ||
     quotation.client?.name ||
     "";
+  const clientCompany =
+    customer.company_name ||
+    customer.customer_company ||
+    customer.company ||
+    quotation.customer_company ||
+    quotation.company_name ||
+    quotation.company ||
+    quotation.customer?.company_name ||
+    quotation.client?.company_name ||
+    "";
   const clientPhone =
     customer.phone ||
     customer.contact_number ||
@@ -516,6 +526,22 @@ export async function createQuotationPdfDoc(
     quotation.phone ||
     quotation.customer?.phone ||
     quotation.client?.phone ||
+    "";
+  const clientEmail =
+    customer.email ||
+    customer.customer_email ||
+    quotation.customer_email ||
+    quotation.email ||
+    quotation.customer?.email ||
+    quotation.client?.email ||
+    "";
+  const clientAddress =
+    customer.address ||
+    customer.customer_address ||
+    quotation.customer_address ||
+    quotation.address ||
+    quotation.customer?.address ||
+    quotation.client?.address ||
     "";
 
   // 4 equally spaced columns across contentWidth
@@ -536,27 +562,32 @@ export async function createQuotationPdfDoc(
   let cY = y + 4.8;
   let clientTotalLines = 0;
 
-  const trimmedName = valueOrEmpty(clientName);
-  const trimmedPhone = valueOrEmpty(clientPhone);
+  const rawClientFields = [
+    valueOrEmpty(clientName),
+    valueOrEmpty(clientCompany),
+    valueOrEmpty(clientPhone),
+    valueOrEmpty(clientEmail),
+    valueOrEmpty(clientAddress),
+  ].filter(Boolean);
 
-  if (trimmedName) {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.2);
-    doc.setTextColor(...COLORS.navy);
-    const cNameLines = doc.splitTextToSize(trimmedName, colMaxW);
-    doc.text(cNameLines, col1X, cY);
-    cY += cNameLines.length * 4.0;
-    clientTotalLines += cNameLines.length;
-  }
+  const seenClientFields = new Set();
+  const clientFields = rawClientFields.filter((val) => {
+    const key = val.toLowerCase();
+    if (seenClientFields.has(key)) return false;
+    seenClientFields.add(key);
+    return true;
+  });
 
-  if (trimmedPhone) {
-    doc.setFont("helvetica", trimmedName ? "normal" : "bold");
-    doc.setFontSize(trimmedName ? 7.8 : 8.2);
-    doc.setTextColor(...(trimmedName ? COLORS.text : COLORS.navy));
-    const phoneLines = doc.splitTextToSize(trimmedPhone, colMaxW);
-    doc.text(phoneLines, col1X, cY);
-    clientTotalLines += phoneLines.length;
-  }
+  clientFields.forEach((fieldVal, idx) => {
+    const isPrimary = idx === 0;
+    doc.setFont("helvetica", isPrimary ? "bold" : "normal");
+    doc.setFontSize(isPrimary ? 8.2 : 7.8);
+    doc.setTextColor(...(isPrimary ? COLORS.navy : COLORS.text));
+    const lines = doc.splitTextToSize(fieldVal, colMaxW);
+    doc.text(lines, col1X, cY);
+    cY += lines.length * 4.0;
+    clientTotalLines += lines.length;
+  });
 
   // Column 2: Quotation Number
   doc.setFont("helvetica", "bold");
@@ -2439,30 +2470,6 @@ export async function createInvoicePdfDoc(invoice, company = {}) {
     ? Math.max(28, 9.5 + noteLines.length * 3.5 + 3.0)
     : 28;
 
-  const defaultInvoiceTerms =
-    "Payment is strictly due within 14 calendar days of issuance.\nOverdue accounts may be subject to interest.";
-
-  const settingTerms = valueOrEmpty(
-    localInvSettings.default_terms ||
-    mergedCompany.invoice_default_terms ||
-    mergedCompany.invoice_terms
-  );
-
-  const rawInvoiceTerms = valueOrEmpty(invoice.terms_and_conditions || invoice.terms);
-  const quotationCompanyTerms = valueOrEmpty(mergedCompany.default_terms_and_conditions);
-
-  let termsText = settingTerms || defaultInvoiceTerms;
-  if (settingTerms) {
-    termsText = settingTerms;
-  } else if (
-    rawInvoiceTerms &&
-    rawInvoiceTerms !== defaultInvoiceTerms &&
-    rawInvoiceTerms !== quotationCompanyTerms &&
-    !rawInvoiceTerms.toLowerCase().includes("quotation is valid")
-  ) {
-    termsText = rawInvoiceTerms;
-  }
-
   const summaryBoxH = Math.max(28, neededNoteBoxH);
 
   if (items.length > 3 && y + summaryBoxH > pageBottom) {
@@ -2666,38 +2673,18 @@ export async function createInvoicePdfDoc(invoice, company = {}) {
   );
 
   const hasSignatureBlock = Boolean(signatureData || ceoName);
-  const tLines = termsText ? doc.splitTextToSize(termsText, contentWidth) : [];
   const msgLines = thankYouMessage ? doc.splitTextToSize(thankYouMessage, contentWidth) : [];
 
-  const neededTermsH = termsText ? 4.5 + tLines.length * 3.8 + 3.0 : 0;
   const neededThankYouH = (thankYouTitle || thankYouMessage) ? 4.5 + msgLines.length * 3.8 + 3.0 : 0;
   const neededPreparedH = (preparedBy || preparedByServices) ? 12.5 : 0;
   const neededSigH = hasSignatureBlock ? 28.0 : 0;
-  const totalBottomH = neededTermsH + neededThankYouH + neededPreparedH + neededSigH;
+  const totalBottomH = neededThankYouH + neededPreparedH + neededSigH;
 
   // For up to 3 service items, guarantee single-page invoice layout.
   // For 4, 5+ service items, break cleanly to next page only if bottom section exceeds page height.
   if (items.length > 3 && y + totalBottomH > pageBottom) {
     doc.addPage();
     y = PAGE_MARGIN + 5;
-  }
-
-  // 1) Terms & Conditions
-  if (termsText) {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
-    doc.setTextColor(...COLORS.navy);
-    doc.text("Terms & Conditions", PAGE_MARGIN, y);
-    y += 4.5;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(...COLORS.text);
-    tLines.forEach((l) => {
-      doc.text(l, PAGE_MARGIN, y);
-      y += 3.8;
-    });
-    y += 3.0;
   }
 
   // 2) Thank You Title and Message

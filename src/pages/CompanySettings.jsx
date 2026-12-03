@@ -148,8 +148,6 @@ export default function CompanySettings() {
       pdf_heading: "INVOICE",
       pdf_subheading: "OFFICIAL BILLING DOCUMENT",
       default_notes: "",
-      default_terms:
-        "Payment is strictly due within 14 calendar days of issuance.\nOverdue accounts may be subject to interest.",
       thank_you_title: "Thank You",
       thank_you_message:
         "We appreciate the opportunity to work with your business.",
@@ -512,7 +510,6 @@ export default function CompanySettings() {
           String(invoiceSettings.pdf_heading || "INVOICE").trim() || "INVOICE",
         pdf_subheading: String(invoiceSettings.pdf_subheading || "").trim(),
         default_notes: String(invoiceSettings.default_notes || "").trim(),
-        default_terms: String(invoiceSettings.default_terms || "").trim(),
         thank_you_title: String(invoiceSettings.thank_you_title || "Thank You").trim(),
         thank_you_message: String(invoiceSettings.thank_you_message || "").trim(),
         prepared_by: String(invoiceSettings.prepared_by || "").trim(),
@@ -527,7 +524,6 @@ export default function CompanySettings() {
         const brandObj = rawBrand ? JSON.parse(rawBrand) : {};
         brandObj.invoice_pdf_heading = cleaned.pdf_heading;
         brandObj.invoice_pdf_subheading = cleaned.pdf_subheading;
-        brandObj.invoice_default_terms = cleaned.default_terms;
         brandObj.invoice_thank_you_title = cleaned.thank_you_title;
         brandObj.invoice_thank_you_message = cleaned.thank_you_message;
         brandObj.invoice_prepared_by = cleaned.prepared_by;
@@ -569,8 +565,6 @@ export default function CompanySettings() {
           default_notes: formData.bank_name
             ? `Please remit payment via bank transfer to ${formData.bank_name} (A/C: ${formData.bank_account_number || "—"}, Beneficiary: ${formData.bank_account_name || formData.company_name || "—"}). Reference the invoice number on your payment slip.`
             : "",
-          default_terms:
-            "Payment is strictly due within 14 calendar days of issuance.\nOverdue accounts may be subject to interest.",
           thank_you_title: formData.quotation_thank_you_title || "Thank You",
           thank_you_message: formData.quotation_thank_you_message || "",
           prepared_by: formData.quotation_prepared_by || "NetIT Technology",
@@ -834,7 +828,6 @@ export default function CompanySettings() {
             String(invoiceSettings.pdf_heading || "INVOICE").trim() || "INVOICE",
           pdf_subheading: String(invoiceSettings.pdf_subheading || "").trim(),
           default_notes: String(invoiceSettings.default_notes || "").trim(),
-          default_terms: String(invoiceSettings.default_terms || "").trim(),
           thank_you_title: String(invoiceSettings.thank_you_title || "Thank You").trim(),
           thank_you_message: String(invoiceSettings.thank_you_message || "").trim(),
           prepared_by: String(invoiceSettings.prepared_by || "").trim(),
@@ -849,7 +842,6 @@ export default function CompanySettings() {
           const brandObj = rawBrand ? JSON.parse(rawBrand) : {};
           brandObj.invoice_pdf_heading = cleanedInv.pdf_heading;
           brandObj.invoice_pdf_subheading = cleanedInv.pdf_subheading;
-          brandObj.invoice_default_terms = cleanedInv.default_terms;
           brandObj.invoice_thank_you_title = cleanedInv.thank_you_title;
           brandObj.invoice_thank_you_message = cleanedInv.thank_you_message;
           brandObj.invoice_prepared_by = cleanedInv.prepared_by;
@@ -2322,41 +2314,6 @@ export default function CompanySettings() {
                     </div>
                   </section>
 
-                  {/* CARD 3: Default Payment Terms */}
-                  <section className="cs-section-card cs-template-card">
-                    <div className="cs-section-header">
-                      <div className="cs-section-icon accent">
-                        <FileCheck size={18} />
-                      </div>
-                      <div className="cs-section-header-text">
-                        <h3>Default Payment Terms &amp; Conditions</h3>
-                        <p>
-                          Default legal and billing terms loaded automatically on new invoices.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="cs-fields-grid">
-                      <div className="cs-field-group cs-full-width">
-                        <label htmlFor="inv_default_terms_input">
-                          Default Payment Terms &amp; Conditions
-                        </label>
-                        <textarea
-                          id="inv_default_terms_input"
-                          rows={4}
-                          placeholder="Payment is strictly due within 14 calendar days of issuance..."
-                          value={invoiceSettings.default_terms}
-                          onChange={(e) =>
-                            handleInvoiceSettingsChange("default_terms", e.target.value)
-                          }
-                        />
-                        <small>
-                          Default legal and billing policies automatically applied to invoices.
-                        </small>
-                      </div>
-                    </div>
-                  </section>
-
                   {/* CARD 4: Thank You Heading & Appreciation Note */}
                   <section className="cs-section-card cs-template-card">
                     <div className="cs-section-header">
@@ -2643,16 +2600,6 @@ export default function CompanySettings() {
                             <span style={{ color: "#b91c1c", fontWeight: 800 }}>{invoiceSettings.default_currency || "LKR"} 135,000.00</span>
                           </div>
                         </div>
-
-                        {/* Terms Preview */}
-                        {invoiceSettings.default_terms && (
-                          <div className="cs-inv-terms-preview-box">
-                            <div className="cs-inv-terms-preview-head">Terms &amp; Conditions</div>
-                            <div className="cs-inv-terms-preview-text">
-                              {invoiceSettings.default_terms}
-                            </div>
-                          </div>
-                        )}
 
                         {/* Thank You Section Live Preview */}
                         {(invoiceSettings.thank_you_title || invoiceSettings.thank_you_message) && (

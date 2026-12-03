@@ -1293,18 +1293,21 @@
   inset: 4px 8px 0 8px;
   display: flex;
   align-items: flex-end;
-  justify-content: space-around;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 28px;
+  padding: 0 18px;
   z-index: 2;
 }
 
 .sa-chart-bar-group {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   height: 100%;
-  flex: 1;
-  max-width: 56px;
+  flex: 0 1 52px;
+  min-width: 34px;
+  max-width: 52px;
   justify-content: flex-end;
 }
 
@@ -1312,14 +1315,14 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
   height: 100%;
 }
 
 .sa-chart-bar {
-  width: 12px;
-  border-radius: 4px 4px 0 0;
+  width: 16px;
+  border-radius: 5px 5px 0 0;
   transition: height 0.25s ease;
 }
 
@@ -1334,10 +1337,34 @@
 .sa-chart-bar-label {
   position: absolute;
   bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: 10px;
   font-weight: 600;
   color: #64748b;
   white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .sa-chart-bars-layer {
+    gap: 14px;
+    padding: 0 10px;
+  }
+
+  .sa-chart-bar-group {
+    flex: 0 1 38px;
+    min-width: 28px;
+    max-width: 38px;
+  }
+
+  .sa-chart-bars-pair {
+    gap: 4px;
+  }
+
+  .sa-chart-bar {
+    width: 12px;
+    border-radius: 4px 4px 0 0;
+  }
 }
 
 .sa-chart-empty {

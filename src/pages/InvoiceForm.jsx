@@ -363,19 +363,9 @@ export default function InvoiceForm({
   const [invoiceDate, setInvoiceDate] = useState(
     initialData?.invoice_date || new Date().toISOString().slice(0, 10)
   );
-  const [dueDate, setDueDate] = useState(() => {
-    if (data?.due_date) return toDisplayMmDdYyyy(data.due_date);
-    const days = parseInt(savedInvSettings?.default_due_days, 10);
-    if (!Number.isNaN(days) && days > 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + days);
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const yyyy = d.getFullYear();
-      return `${mm}/${dd}/${yyyy}`;
-    }
-    return "";
-  });
+  const [dueDate, setDueDate] = useState(() =>
+    data?.due_date ? toDisplayMmDdYyyy(data.due_date) : ""
+  );
   const dueDatePickerRef = useRef(null);
   const [currency, setCurrency] = useState(
     data?.currency || savedInvSettings?.default_currency || "LKR"
@@ -384,13 +374,29 @@ export default function InvoiceForm({
   // Items
   const [items, setItems] = useState(() => {
     if (Array.isArray(data?.items) && data.items.length > 0) {
-      return data.items.map((it) => ({
-        id: it.invoice_item_id || Math.random(),
-        item_name: it.item_name || "",
-        description: it.description || "",
-        price: Number(it.price) || 0,
-        tax_rate: Number(it.tax_rate) || 0,
-      }));
+      return data.items.map((it) => {
+        const rawDesc = String(it.description || "");
+        const customMatch = rawDesc.match(/\[custom_amount:([^\]]+)\]/i);
+        const customText =
+          String(it.unit_price_text || "").trim() ||
+          (customMatch && customMatch[1] ? customMatch[1].trim() : "");
+        const cleanDesc = customMatch
+          ? rawDesc.replace(/\s*\[custom_amount:[^\]]+\]/gi, "").trim()
+          : rawDesc;
+        const rawPrice = it.price ?? it.unit_price;
+        const resolvedPrice =
+          customText ||
+          (typeof rawPrice === "string" && rawPrice.trim() && Number.isNaN(Number(rawPrice.trim()))
+            ? rawPrice.trim()
+            : Number(rawPrice) || 0);
+        return {
+          id: it.invoice_item_id || Math.random(),
+          item_name: it.item_name || "",
+          description: cleanDesc,
+          price: resolvedPrice,
+          tax_rate: Number(it.tax_rate) || 0,
+        };
+      });
     }
     return [
       {
@@ -431,11 +437,6 @@ export default function InvoiceForm({
     } catch { }
     return "";
   });
-  const [terms, setTerms] = useState(
-    data?.terms_and_conditions ||
-    savedInvSettings?.default_terms ||
-    "Payment is strictly due within 14 calendar days of issuance.\nOverdue accounts may be subject to interest."
-  );
 
   const [saving, setSaving] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -640,18 +641,25 @@ export default function InvoiceForm({
       if (foundQ.email) setEmail(foundQ.email);
       if (foundQ.phone) setPhone(foundQ.phone);
       if (foundQ.currency) setCurrency(foundQ.currency);
-      if (foundQ.terms_and_conditions) setTerms(foundQ.terms_and_conditions);
 
       // Auto-populate items from quotation according to Quotation structure
       if (Array.isArray(foundQ.items) && foundQ.items.length > 0) {
         setItems(
           foundQ.items.map((it) => {
+            const rawDesc = String(it.description || "");
+            const customMatch = rawDesc.match(/\[custom_amount:([^\]]+)\]/i);
+            const customText =
+              String(it.unit_price_text || "").trim() ||
+              (customMatch && customMatch[1] ? customMatch[1].trim() : "");
+            const cleanDesc = customMatch
+              ? rawDesc.replace(/\s*\[custom_amount:[^\]]+\]/gi, "").trim()
+              : rawDesc;
             const unitPrice = Number(it.Price ?? it.unit_price ?? it.price ?? 0);
             return {
               id: Math.random(),
               item_name: it.item_name || it.service_name || it.name || "",
-              description: it.description || "",
-              price: unitPrice > 0 ? unitPrice : "",
+              description: cleanDesc,
+              price: customText || (unitPrice > 0 ? unitPrice : ""),
               tax_rate: Number(it.tax_rate ?? 0),
             };
           })
@@ -816,7 +824,9 @@ export default function InvoiceForm({
       let hasValidItem = false;
       items.forEach((it, idx) => {
         const hasName = Boolean(it.item_name && it.item_name.trim());
-        const hasPrice = it.price !== "" && Number(it.price) > 0;
+        const rawPrice = String(it.price ?? "").trim();
+        const isCustomText = Boolean(rawPrice && Number.isNaN(Number(rawPrice)));
+        const hasPrice = isCustomText || (rawPrice !== "" && Number(rawPrice) >= 0);
         if (!hasName) errors[`item_name_${idx}`] = true;
         if (!hasPrice) errors[`price_${idx}`] = true;
         if (hasName && hasPrice) hasValidItem = true;
@@ -856,17 +866,17 @@ export default function InvoiceForm({
       if (!firstErrorMsg) firstErrorMsg = "Invoice date is required.";
     }
 
-    if (!dueDate.trim() || !isoDueDate) {
-      errors.dueDate = true;
-      if (!firstErrorMsg) {
-        firstErrorMsg = !dueDate.trim()
-          ? "Due date is required."
-          : "Please enter a valid Due Date in mm/dd/yyyy format.";
-      }
-    } else if (invoiceDate && isoDueDate <= invoiceDate) {
-      errors.dueDate = true;
-      if (!firstErrorMsg) {
-        firstErrorMsg = "Due date must be after the invoice date.";
+    if (dueDate.trim()) {
+      if (!isoDueDate) {
+        errors.dueDate = true;
+        if (!firstErrorMsg) {
+          firstErrorMsg = "Please enter a valid Due Date in mm/dd/yyyy format.";
+        }
+      } else if (invoiceDate && isoDueDate <= invoiceDate) {
+        errors.dueDate = true;
+        if (!firstErrorMsg) {
+          firstErrorMsg = "Due date must be after the invoice date.";
+        }
       }
     }
 
@@ -980,7 +990,7 @@ export default function InvoiceForm({
         phone: phone.trim() || null,
         address: address.trim() || null,
         invoice_date: invoiceDate,
-        due_date: isoDueDate,
+        due_date: isoDueDate || null,
         currency: currency,
         status: resolvedStatus,
         approval_status: resolvedApprovalStatus,
@@ -995,20 +1005,32 @@ export default function InvoiceForm({
         amount_paid: totalPaidPreview,
         balance_due: remainingBalance,
         notes: notes.trim(),
-        terms_and_conditions: terms.trim(),
-        items: validItems.map((it) => ({
-          item_name: it.item_name.trim(),
-          description: it.description?.trim() || "",
-          price: Number(it.price) || 0,
-          unit_price: Number(it.price) || 0,
-          tax_rate: Number(it.tax_rate) || 0,
-          line_total: Number(
-            (
-              (Number(it.price) || 0) *
-              (1 + (Number(it.tax_rate) || 0) / 100)
-            ).toFixed(2)
-          ),
-        })),
+        terms_and_conditions: "",
+        items: validItems.map((it) => {
+          const rawPrice = String(it.price ?? "").trim();
+          const isCustomText = Boolean(rawPrice && Number.isNaN(Number(rawPrice)));
+          const numPrice = isCustomText ? 0 : (Number(rawPrice) || 0);
+          const cleanDesc = (it.description?.trim() || "").replace(/\s*\[custom_amount:[^\]]+\]/gi, "").trim();
+          const finalDesc = isCustomText
+            ? (cleanDesc ? `${cleanDesc} [custom_amount:${rawPrice}]` : `[custom_amount:${rawPrice}]`)
+            : cleanDesc;
+          return {
+            item_name: it.item_name.trim(),
+            description: finalDesc,
+            price: numPrice,
+            unit_price: numPrice,
+            ...(isCustomText ? { unit_price_text: rawPrice } : {}),
+            tax_rate: isCustomText ? 0 : (Number(it.tax_rate) || 0),
+            line_total: isCustomText
+              ? 0
+              : Number(
+                (
+                  numPrice *
+                  (1 + (Number(it.tax_rate) || 0) / 100)
+                ).toFixed(2)
+              ),
+          };
+        }),
         payments: data?.payments || [],
       };
 
@@ -1114,19 +1136,31 @@ export default function InvoiceForm({
         email: email.trim(),
         phone: phone.trim(),
         address: address.trim(),
-        items: validItems.map((it) => ({
-          item_name: it.item_name.trim(),
-          description: it.description?.trim() || "",
-          price: Number(it.price) || 0,
-          unit_price: Number(it.price) || 0,
-          tax_rate: Number(it.tax_rate) || 0,
-          line_total: Number(
-            (
-              (Number(it.price) || 0) *
-              (1 + (Number(it.tax_rate) || 0) / 100)
-            ).toFixed(2)
-          ),
-        })),
+        items: validItems.map((it) => {
+          const rawPrice = String(it.price ?? "").trim();
+          const isCustomText = Boolean(rawPrice && Number.isNaN(Number(rawPrice)));
+          const numPrice = isCustomText ? 0 : (Number(rawPrice) || 0);
+          const cleanDesc = (it.description?.trim() || "").replace(/\s*\[custom_amount:[^\]]+\]/gi, "").trim();
+          const finalDesc = isCustomText
+            ? (cleanDesc ? `${cleanDesc} [custom_amount:${rawPrice}]` : `[custom_amount:${rawPrice}]`)
+            : cleanDesc;
+          return {
+            item_name: it.item_name.trim(),
+            description: finalDesc,
+            price: numPrice,
+            unit_price: numPrice,
+            ...(isCustomText ? { unit_price_text: rawPrice } : {}),
+            tax_rate: isCustomText ? 0 : (Number(it.tax_rate) || 0),
+            line_total: isCustomText
+              ? 0
+              : Number(
+                (
+                  numPrice *
+                  (1 + (Number(it.tax_rate) || 0) / 100)
+                ).toFixed(2)
+              ),
+          };
+        }),
         subtotal,
         tax_amount: taxAmount,
         discount_amount: discountAmount,
@@ -1138,7 +1172,7 @@ export default function InvoiceForm({
         status: paymentPreviewStatus,
         payment_method: paymentMethod,
         notes: notes.trim(),
-        terms_and_conditions: terms.trim(),
+        terms_and_conditions: "",
       };
 
       await downloadInvoicePdf(
@@ -1543,12 +1577,10 @@ export default function InvoiceForm({
 
                     <td>
                       <input
-                        type="number"
-                        step="0.01"
-                        min="0"
+                        type="text"
                         className={`inv-table-input ${fieldErrors[`price_${idx}`] ? "inv-input-error" : ""
                           }`}
-                        placeholder="0.00"
+                        placeholder="0.00 or Free"
                         value={item.price}
                         onChange={(e) => {
                           handleItemChange(idx, "price", e.target.value);
@@ -1576,14 +1608,19 @@ export default function InvoiceForm({
                       />
                     </td>
                     <td className="inv-table-cell-total">
-                      {currency}{" "}
-                      {(
-                        (Number(item.price) || 0) *
-                        (1 + (Number(item.tax_rate) || 0) / 100)
-                      ).toLocaleString("en-LK", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {(() => {
+                        const rawP = String(item.price ?? "").trim();
+                        if (rawP && Number.isNaN(Number(rawP))) {
+                          return rawP;
+                        }
+                        return `${currency} ${(
+                          (Number(rawP) || 0) *
+                          (1 + (Number(item.tax_rate) || 0) / 100)
+                        ).toLocaleString("en-LK", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}`;
+                      })()}
                     </td>
                     <td style={{ textAlign: "center" }}>
                       <button
@@ -1772,7 +1809,7 @@ export default function InvoiceForm({
             </div>
 
             <div className="inv-form-field">
-              <label htmlFor="inv-due-date-input">Due Date *</label>
+              <label htmlFor="inv-due-date-input">Due Date</label>
               <div className="inv-date-input-wrap">
                 <input
                   id="inv-due-date-input"
@@ -1788,7 +1825,6 @@ export default function InvoiceForm({
                       setFieldErrors((prev) => ({ ...prev, dueDate: false }));
                     }
                   }}
-                  required
                 />
                 <input
                   ref={dueDatePickerRef}
@@ -1845,16 +1881,6 @@ export default function InvoiceForm({
                 placeholder="e.g. Please remit payment via bank transfer to..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-
-            <div className="inv-form-field inv-col-span-3">
-              <label>Terms &amp; Conditions</label>
-              <textarea
-                rows={2}
-                placeholder="e.g. Invoices are payable within 14 calendar days..."
-                value={terms}
-                onChange={(e) => setTerms(e.target.value)}
               />
             </div>
           </div>

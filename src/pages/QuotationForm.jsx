@@ -209,7 +209,7 @@ export default function QuotationForm({
       getNextQuotationNumber([], today),
     client_name: initialData?.customer_name || initialData?.clientName || "",
     customer_id: initialData?.customer_id ? String(initialData.customer_id) : "",
-    company_name: initialData?.company_name || "",
+    company_name: initialData?.company_name || initialData?.customer_company || "",
     email: initialData?.email || initialData?.customer_email || "",
     phone: initialData?.phone || initialData?.customer_phone || "",
     address: initialData?.address || initialData?.customer_address || "",
@@ -943,6 +943,11 @@ export default function QuotationForm({
     formData.advance_price && Number(formData.advance_price) > totals.total
   );
 
+  const isDiscountExceeded = Boolean(
+    formData.discount_amount &&
+      Number(formData.discount_amount) > totals.subtotal + totals.taxAmount
+  );
+
   // Format currency for display
   const formatMoney = (amount) => {
     return `${formData.currency} ${Number(amount || 0).toLocaleString(
@@ -1377,10 +1382,11 @@ export default function QuotationForm({
         activeCompany,
         {
           ...selectedCustomer,
-          customer_name: formData.client_name,
-          address: selectedCustomer?.address || "",
-          email: selectedCustomer?.email || "",
-          phone: formData.phone || selectedCustomer?.phone || "",
+          customer_name: formData.client_name || "",
+          company_name: formData.company_name || "",
+          address: formData.address || "",
+          email: formData.email || "",
+          phone: formData.phone || "",
         },
         filename
       );
@@ -2224,37 +2230,42 @@ export default function QuotationForm({
                 </span>
               </div>
 
-              <div className="qf-field" style={{ margin: "8px 0" }}>
-                <label className="qf-label">
-                  Discount ({formData.currency})
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  className={`qf-input ${fieldErrors.discount_amount ? "qf-input-error" : ""}`}
-                  placeholder="0"
-                  value={formData.discount_amount}
-                  onChange={(e) => updateField("discount_amount", e.target.value)}
-                  onFocus={(e) => {
-                    if (e.target.value === "0" || e.target.value === "0.00") {
-                      updateField("discount_amount", "");
-                    } else {
-                      e.target.select();
-                    }
-                  }}
-                  onClick={(e) => {
-                    if (e.target.value === "0" || e.target.value === "0.00") {
-                      updateField("discount_amount", "");
-                    }
-                  }}
-                  onWheel={(e) => e.target.blur()}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
-                  }}
-                />
-                {fieldErrors.discount_amount && (
-                  <span className="qf-error-text">{fieldErrors.discount_amount}</span>
+              <div className="qf-field qf-discount-field">
+                <div className="qf-discount-row">
+                  <label className="qf-label qf-discount-label">
+                    Discount ({formData.currency})
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    className={`qf-input qf-discount-input ${isDiscountExceeded || fieldErrors.discount_amount ? "qf-input-error" : ""}`}
+                    style={isDiscountExceeded ? { color: "#dc2626" } : undefined}
+                    placeholder="0"
+                    value={formData.discount_amount}
+                    onChange={(e) => updateField("discount_amount", e.target.value)}
+                    onFocus={(e) => {
+                      if (e.target.value === "0" || e.target.value === "0.00") {
+                        updateField("discount_amount", "");
+                      } else {
+                        e.target.select();
+                      }
+                    }}
+                    onClick={(e) => {
+                      if (e.target.value === "0" || e.target.value === "0.00") {
+                        updateField("discount_amount", "");
+                      }
+                    }}
+                    onWheel={(e) => e.target.blur()}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
+                    }}
+                  />
+                </div>
+                {(isDiscountExceeded || fieldErrors.discount_amount) && (
+                  <span className="qf-error-text">
+                    {fieldErrors.discount_amount || "Discount cannot exceed the total price."}
+                  </span>
                 )}
               </div>
 

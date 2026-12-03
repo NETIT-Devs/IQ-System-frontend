@@ -778,10 +778,71 @@
   color: #2563eb;
 }
 
+/* Compact Inline Discount Row in Summary */
+.qf-discount-field {
+  margin: 4px 0;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.qf-discount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qf-discount-label {
+  margin: 0 !important;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qf-input.qf-discount-input {
+  width: 118px;
+  max-width: 118px;
+  min-height: 32px;
+  height: 32px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: right;
+  border-radius: 7px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .qf-discount-field {
+  border-bottom-color: #1e2c47;
+}
+
+[data-theme="dark"] .qf-discount-label {
+  color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+  .qf-discount-row {
+    gap: 8px;
+  }
+
+  .qf-input.qf-discount-input {
+    width: 112px;
+    max-width: 48%;
+    min-height: 34px;
+    height: 34px;
+    font-size: 13.5px;
+  }
+}
+
 /* Payment Stage (Advance Payment) in Summary */
 .qf-payment-stage-header-outer {
   margin-top: 16px;
-  margin-bottom: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
 }
@@ -798,50 +859,100 @@
 }
 
 .qf-payment-stage-card {
-  padding: 12px 14px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  padding: 14px 15px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+  border: 1.5px solid #93c5fd;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .qf-payment-stage-badge {
-  display: inline-block;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 12px;
-  background: #eff6ff;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #dbeafe;
   color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #93c5fd;
   white-space: nowrap;
+}
+
+.qf-payment-stage-card .qf-field {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qf-payment-stage-card .qf-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-bottom: 6px;
+}
+
+.qf-payment-stage-card .qf-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  background-color: #ffffff;
+  border: 1.5px solid #60a5fa;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-sizing: border-box;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.qf-payment-stage-card .qf-input::placeholder {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 12.5px;
+}
+
+.qf-payment-stage-card .qf-input:hover {
+  border-color: #3b82f6;
+}
+
+.qf-payment-stage-card .qf-input:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+  outline: none;
 }
 
 .qf-payment-stage-display {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 10px;
-  background: #f8fafc;
-  border-radius: 8px;
-  border: 1px dashed #cbd5e1;
-  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-radius: 9px;
+  border: 1px solid #bfdbfe;
+  margin-top: 10px;
 }
 
 .qf-payment-stage-display-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #475569;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
 }
 
 .qf-payment-stage-display-val {
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 800;
-  color: #16a34a;
+  color: #15803d;
+  word-break: break-word;
 }
 
 .qf-payment-stage-display-val.empty {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .qf-payment-stage-display-val.exceeded {
@@ -849,28 +960,53 @@
 }
 
 /* Dark theme for Payment Stage */
+[data-theme="dark"] .qf-payment-stage-header-outer {
+  border-top-color: #1e2c47;
+}
+
 [data-theme="dark"] .qf-payment-stage-title {
   color: #f1f5f9;
 }
 
 [data-theme="dark"] .qf-payment-stage-card {
-  background: #0f172a;
-  border-color: #1e2c47;
+  background: linear-gradient(180deg, #101d36 0%, #0d172b 100%);
+  border-color: #2b4c7e;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 [data-theme="dark"] .qf-payment-stage-badge {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  border-color: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+[data-theme="dark"] .qf-payment-stage-card .qf-label {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .qf-payment-stage-card .qf-input {
+  background-color: #0b1324;
+  border-color: #3b82f6;
+  color: #f8fafc;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="dark"] .qf-payment-stage-card .qf-input::placeholder {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .qf-payment-stage-card .qf-input:focus {
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28) !important;
 }
 
 [data-theme="dark"] .qf-payment-stage-display {
-  background: #111a2e;
-  border-color: #1e2c47;
+  background: #0b1324;
+  border-color: #253b61;
 }
 
 [data-theme="dark"] .qf-payment-stage-display-label {
-  color: #94a3b8;
+  color: #cbd5e1;
 }
 
 [data-theme="dark"] .qf-payment-stage-display-val {
@@ -878,11 +1014,36 @@
 }
 
 [data-theme="dark"] .qf-payment-stage-display-val.empty {
-  color: #64748b;
+  color: #94a3b8;
 }
 
 [data-theme="dark"] .qf-payment-stage-display-val.exceeded {
   color: #ef4444 !important;
+}
+
+/* Mobile Responsive for Payment Stage */
+@media (max-width: 768px) {
+  .qf-payment-stage-card {
+    padding: 13px 12px;
+  }
+
+  .qf-payment-stage-card .qf-input {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  .qf-payment-stage-card .qf-input::placeholder {
+    font-size: 13px;
+  }
+
+  .qf-payment-stage-display {
+    padding: 10px 12px;
+  }
+
+  .qf-payment-stage-display-val {
+    font-size: 14px;
+  }
 }
 
 /* Alerts - Modern Curved */

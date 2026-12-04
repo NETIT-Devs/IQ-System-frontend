@@ -1,6 +1,7 @@
 // Printable and previewable invoice document template component.
 import "./InvoiceTemplate.css";
 import API_BASE_URL from "../services/api";
+import { getInvoicePaymentStatus } from "../utils/invoicePaymentStatus";
 
 // Formats a date value into a short day-month-year display string.
 const formatDate = (value) => {
@@ -66,15 +67,11 @@ export default function InvoiceTemplate({
     Number(invoice.balance_due ?? grandTotal - amountPaid)
   );
 
-  // Determine the display status label and CSS slug from invoice status or balances.
-  const rawStatus = String(invoice.status || "").trim();
-  const statusLabel =
-    rawStatus ||
-    (grandTotal > 0 && balanceDue <= 0
-      ? "Full Paid"
-      : amountPaid > 0
-      ? "Partial"
-      : "Unpaid");
+  const statusLabel = getInvoicePaymentStatus(invoice, {
+    totalAmount: grandTotal,
+    amountPaid,
+    balanceDue,
+  });
   const statusSlug = statusLabel.toLowerCase().replace(/\s+/g, "-");
 
   // Resolves relative asset paths against the backend API origin.

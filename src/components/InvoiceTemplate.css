@@ -116,6 +116,12 @@
   border-color: #bbf7d0;
 }
 
+.invoice-doc-status.advanced {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border-color: #ddd6fe;
+}
+
 .invoice-doc-status.partial,
 .invoice-doc-status.partially-paid {
   background: #fef3c7;

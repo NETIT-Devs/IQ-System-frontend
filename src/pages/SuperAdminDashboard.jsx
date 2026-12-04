@@ -220,8 +220,16 @@ function FinancialChart({ invoices = [] }) {
       }
       const b = buckets.get(key);
       const total = Number(inv.total_amount) || 0;
-      const paid = Math.max(0, Number(inv.amount_paid) || 0);
-      const bal = Math.max(0, Number(inv.balance_due ?? total - paid));
+      const paid = Math.max(
+        0,
+        Number(inv.verified_amount_paid ?? inv.amount_paid) || 0
+      );
+      const bal = Math.max(
+        0,
+        Number(
+          inv.verified_balance_due ?? inv.balance_due ?? total - paid
+        )
+      );
       b.collected += paid;
       b.outstanding += bal;
     });
@@ -343,14 +351,27 @@ function InvoiceStatusChart({ invoices = [] }) {
       if (s === "draft" || s === "cancelled" || s === "rejected") return;
 
       const totalAmt = Number(inv?.total_amount) || 0;
-      const paidAmt = Math.max(0, Number(inv?.amount_paid) || 0);
-      const balAmt = Math.max(0, Number(inv?.balance_due ?? totalAmt - paidAmt));
+      const paidAmt = Math.max(
+        0,
+        Number(inv?.verified_amount_paid ?? inv?.amount_paid) || 0
+      );
+      const balAmt = Math.max(
+        0,
+        Number(
+          inv?.verified_balance_due ??
+            inv?.balance_due ??
+            totalAmt - paidAmt
+        )
+      );
       const dueStr = inv?.due_date ? String(inv.due_date).slice(0, 10) : "";
 
-      if (s.includes("partial") || (paidAmt > 0 && balAmt > 0)) {
-        c.partial += 1;
-      } else if (s.includes("paid") && !s.includes("unpaid")) {
+      if (
+        s === "paid" ||
+        (totalAmt > 0 && (balAmt <= 0 || paidAmt >= totalAmt))
+      ) {
         c.paid += 1;
+      } else if (s.includes("partial") || (paidAmt > 0 && balAmt > 0)) {
+        c.partial += 1;
       } else if (s.includes("overdue") || (dueStr && dueStr < today && balAmt > 0)) {
         c.overdue += 1;
       } else {
@@ -451,8 +472,10 @@ function getInvoicePaymentStatus(inv) {
   if (s === "paid") return "Paid";
 
   const total = Number(inv?.total_amount) || 0;
-  const paid = Number(inv?.amount_paid) || 0;
-  const bal = Number(inv?.balance_due ?? (total - paid));
+  const paid = Number(inv?.verified_amount_paid ?? inv?.amount_paid) || 0;
+  const bal = Number(
+    inv?.verified_balance_due ?? inv?.balance_due ?? (total - paid)
+  );
 
   if (bal <= 0 && total > 0) return "Paid";
   if (inv?.due_date && new Date(inv.due_date) < new Date() && bal > 0) return "Overdue";
@@ -765,8 +788,16 @@ export default function SuperAdminDashboard() {
       const s = String(inv?.status || "").trim().toLowerCase();
       if (s === "draft" || s === "cancelled" || s === "rejected") return sum;
       const total = Number(inv?.total_amount) || 0;
-      const paid = Math.max(0, Number(inv?.amount_paid) || 0);
-      const bal = Math.max(0, Number(inv?.balance_due ?? total - paid));
+      const paid = Math.max(
+        0,
+        Number(inv?.verified_amount_paid ?? inv?.amount_paid) || 0
+      );
+      const bal = Math.max(
+        0,
+        Number(
+          inv?.verified_balance_due ?? inv?.balance_due ?? total - paid
+        )
+      );
       return sum + bal;
     }, 0);
   }, [filteredInvoices]);

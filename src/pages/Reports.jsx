@@ -246,6 +246,7 @@ async function safeFetchJson(url, token) {
     const response = await fetch(url, {
       method: "GET",
       headers,
+      cache: "no-store",
     });
 
     if (!response.ok) {
@@ -566,14 +567,32 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isUsingLiveCalculated, setIsUsingLiveCalculated] = useState(false);
+  const reportFetchInFlight = useRef(false);
 
   // Fetch report datasets from backend endpoints with live record fallbacks
-  const fetchReports = useCallback(async () => {
-    setLoading(true);
+  const fetchReports = useCallback(async ({ showLoading = true } = {}) => {
+    if (reportFetchInFlight.current) return;
+    reportFetchInFlight.current = true;
+    if (showLoading) setLoading(true);
     setError("");
 
     try {
       const token = getAuthToken();
+      const reportQuery = new URLSearchParams();
+      reportQuery.set(
+        "period",
+        selectedPeriod === "custom" ? "all" : selectedPeriod
+      );
+      if (selectedPeriod === "custom") {
+        if (customRange.startDate) {
+          reportQuery.set("startDate", customRange.startDate);
+        }
+        if (customRange.endDate) {
+          reportQuery.set("endDate", customRange.endDate);
+        }
+      }
+      const reportUrl = (endpoint) =>
+        `${API_BASE_URL}${endpoint}?${reportQuery.toString()}`;
 
       // 1. Fetch Backend Report Endpoints in parallel
       const [
@@ -582,10 +601,10 @@ export default function Reports() {
         reportQuotationsRes,
         reportIncomeRes,
       ] = await Promise.all([
-        safeFetchJson(`${API_BASE_URL}${API_ENDPOINTS.summary}`, token),
-        safeFetchJson(`${API_BASE_URL}${API_ENDPOINTS.invoices}`, token),
-        safeFetchJson(`${API_BASE_URL}${API_ENDPOINTS.quotations}`, token),
-        safeFetchJson(`${API_BASE_URL}${API_ENDPOINTS.monthlyIncome}`, token),
+        safeFetchJson(reportUrl(API_ENDPOINTS.summary), token),
+        safeFetchJson(reportUrl(API_ENDPOINTS.invoices), token),
+        safeFetchJson(reportUrl(API_ENDPOINTS.quotations), token),
+        safeFetchJson(reportUrl(API_ENDPOINTS.monthlyIncome), token),
       ]);
 
       let finalQuotations = [];
@@ -625,8 +644,8 @@ export default function Reports() {
         }
       }
 
-      // 4. Preserve backend monthly income fallback if no live records exist
-      if (reportIncomeRes.ok && finalQuotations.length === 0 && finalInvoices.length === 0) {
+      // 4. Use verified backend payment totals for invoice income trends.
+      if (reportIncomeRes.ok) {
         backendIncomeUsed = true;
         finalIncome = extractArray(reportIncomeRes.data).map((item) => ({
           label: String(
@@ -636,6 +655,8 @@ export default function Reports() {
             readValue(item, "total_income", "totalIncome", "amount", "income")
           ),
         }));
+      } else {
+        liveFallbackUsed = true;
       }
 
       // 5. Preserve backend summary fallback if no live records exist
@@ -675,13 +696,32 @@ export default function Reports() {
         "Unable to load reports. Please check your backend connection."
       );
     } finally {
-      setLoading(false);
+      reportFetchInFlight.current = false;
+      if (showLoading) setLoading(false);
     }
-  }, []);
+  }, [selectedPeriod, customRange.startDate, customRange.endDate]);
 
-  // Load report data on initial mount
+  // Reload live reports after changes and periodically while this page is open.
   useEffect(() => {
-    Promise.resolve().then(fetchReports);
+    Promise.resolve().then(() => fetchReports());
+    const refreshReports = () => fetchReports({ showLoading: false });
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") refreshReports();
+    };
+
+    window.addEventListener("iq-notifications-updated", refreshReports);
+    window.addEventListener("storage", refreshReports);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") refreshReports();
+    }, 10000);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("iq-notifications-updated", refreshReports);
+      window.removeEventListener("storage", refreshReports);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [fetchReports]);
 
   // Active time-period filter object passed to period filtering helper
@@ -714,16 +754,11 @@ export default function Reports() {
 
   // Aggregate monthly revenue totals from accepted quotations or invoices
   const monthlyIncome = useMemo(() => {
-    if (
-      selectedPeriod === "all" &&
-      hasBackendIncome &&
-      quotations.length === 0 &&
-      invoices.length === 0
-    ) {
+    if (reportType === "invoices" && hasBackendIncome) {
       return rawMonthlyIncome;
     }
 
-    const useQuotationsForTrend = quotations.length > 0;
+    const useQuotationsForTrend = reportType === "quotations";
     const acceptedQuotationsForTrend = periodQuotations.filter((q) =>
       isCustomerAccepted(q)
     );
@@ -762,10 +797,8 @@ export default function Reports() {
       return { label, amount: monthlyMap[key] };
     });
   }, [
-    selectedPeriod,
+    reportType,
     hasBackendIncome,
-    quotations.length,
-    invoices.length,
     rawMonthlyIncome,
     periodQuotations,
     periodInvoices,
@@ -844,25 +877,67 @@ export default function Reports() {
         0
       );
 
-    const partialInvoices = periodInvoices.filter((i) =>
-      String(i.payment_status || i.status || "").toLowerCase().includes("partial")
+    const isPaid = (invoice) => {
+      const statuses = [invoice.payment_status, invoice.status]
+        .map((status) => String(status || "").trim().toLowerCase());
+      const hasPaidStatus = statuses.some(
+        (status) =>
+          status === "paid" ||
+          (status.includes("paid") &&
+            !status.includes("unpaid") &&
+            !status.includes("partial"))
+      );
+      const total = Number(invoice.total_amount || 0);
+      const amountPaid = Number(invoice.amount_paid || 0);
+      const balanceDue = Number(
+        invoice.balance_due ??
+          invoice.remaining_amount ??
+          (total - amountPaid)
+      );
+
+      return (
+        hasPaidStatus ||
+        balanceDue <= 0 ||
+        (total > 0 && amountPaid >= total)
+      );
+    };
+
+    const paidInvoices = periodInvoices.filter(isPaid).length;
+    const partialInvoices = periodInvoices.filter(
+      (invoice) =>
+        !isPaid(invoice) &&
+        String(invoice.payment_status || invoice.status || "")
+          .toLowerCase()
+          .includes("partial")
     ).length;
-
-    const paidInvoices = periodInvoices.filter((i) => {
-      const st = String(i.payment_status || i.status || "").toLowerCase();
-      return st.includes("paid") && !st.includes("unpaid") && !st.includes("partial");
-    }).length;
-
-    const unpaidInvoices = periodInvoices.filter((i) =>
-      String(i.payment_status || i.status || "").toLowerCase().includes("unpaid")
+    const unpaidInvoices = periodInvoices.filter(
+      (invoice) =>
+        !isPaid(invoice) &&
+        String(invoice.payment_status || invoice.status || "")
+          .toLowerCase()
+          .includes("unpaid")
     ).length;
-
-    const overdueInvoices = periodInvoices.filter((i) =>
-      String(i.payment_status || i.status || "").toLowerCase().includes("overdue")
+    const overdueInvoices = periodInvoices.filter(
+      (invoice) =>
+        !isPaid(invoice) &&
+        String(invoice.payment_status || invoice.status || "")
+          .toLowerCase()
+          .includes("overdue")
     ).length;
 
     const outstandingAmount = periodInvoices.reduce(
-      (sum, i) => sum + (Number(i.balance_due || i.total_amount) || 0),
+      (sum, i) =>
+        sum +
+        Math.max(
+          0,
+          isPaid(i)
+            ? 0
+            : Number(
+                i.balance_due ??
+                  i.remaining_amount ??
+                  (Number(i.total_amount || 0) - Number(i.amount_paid || 0))
+              ) || 0
+        ),
       0
     );
 

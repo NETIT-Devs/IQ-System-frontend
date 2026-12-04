@@ -2,6 +2,7 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import API_BASE_URL from "../services/api";
+import { getInvoicePaymentStatus } from "./invoicePaymentStatus";
 import {
   formatDescriptionPointByPoint,
   parseDeliverableSections,
@@ -2081,14 +2082,11 @@ export async function createInvoicePdfDoc(invoice, company = {}) {
     numericValue(invoice.balance_due ?? grandTotalVal - paidVal)
   );
 
-  const statusText =
-    valueOrEmpty(invoice.status) ||
-    valueOrEmpty(invoice.payment_status) ||
-    (grandTotalVal > 0 && balanceVal <= 0
-      ? "Full Paid"
-      : paidVal > 0
-        ? "Partial"
-        : "Unpaid");
+  const statusText = getInvoicePaymentStatus(invoice, {
+    totalAmount: grandTotalVal,
+    amountPaid: paidVal,
+    balanceDue: balanceVal,
+  });
 
   const statusLower = statusText.toLowerCase();
   const isFullPaid =

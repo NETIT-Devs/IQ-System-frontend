@@ -12,6 +12,7 @@ try {
   // ignore
 }
 
+// Retrieve the stored JWT token from localStorage or sessionStorage
 function getAuthToken() {
   return (
     localStorage.getItem("authToken") ||
@@ -20,6 +21,7 @@ function getAuthToken() {
   );
 }
 
+// Build JSON request headers with optional Bearer authorization
 function getHeaders() {
   const token = getAuthToken();
   const headers = { "Content-Type": "application/json" };
@@ -27,6 +29,7 @@ function getHeaders() {
   return headers;
 }
 
+// Read cached invoices from localStorage for offline fallback
 function readStorageInvoices() {
   try {
     const raw = localStorage.getItem(INVOICE_STORAGE_KEY);
@@ -40,6 +43,7 @@ function readStorageInvoices() {
   return [];
 }
 
+// Persist the latest invoice list to localStorage
 function writeStorageInvoices(invoices) {
   try {
     localStorage.setItem(INVOICE_STORAGE_KEY, JSON.stringify(invoices));

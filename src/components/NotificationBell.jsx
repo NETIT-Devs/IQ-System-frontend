@@ -1,3 +1,4 @@
+// Notification bell dropdown with live polling, role-based filtering, and read/delete actions.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
@@ -22,6 +23,7 @@ import {
 import { getAuthenticatedUser } from "../utils/authStorage";
 import "./NotificationBell.css";
 
+// Converts an ISO timestamp into a compact relative age label (e.g., "5m ago").
 function formatRelativeTime(dateString) {
   if (!dateString) return "";
   const now = new Date();
@@ -37,6 +39,7 @@ function formatRelativeTime(dateString) {
   return `${days}d ago`;
 }
 
+// Returns the icon component corresponding to a notification severity type.
 function getIconForType(type) {
   switch (type) {
     case "success":
@@ -50,26 +53,31 @@ function getIconForType(type) {
   }
 }
 
+// Renders the notification bell trigger and dropdown panel filtered by user role and category.
 export default function NotificationBell({ filter = "all" }) {
   const navigate = useNavigate();
+  // Read current user role and ID to determine which notifications belong to this account.
   const user = getAuthenticatedUser();
   const role = String(user?.role || "").trim().toLowerCase();
   const isSuperAdmin = role === "super admin" || role === "super_admin";
   const currentUserId = user?.user_id || user?.id;
 
+  // Unfiltered notification records, dropdown visibility, and outside-click container ref.
   const [rawNotifications, setRawNotifications] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
+  // Loads notifications from the backend/storage service.
   const fetchNotifications = async () => {
     try {
       const data = await getNotifications();
       setRawNotifications(Array.isArray(data) ? data : []);
     } catch {
-      // keep quiet on transient errors
+      // Ignore transient network errors during background polling.
     }
   };
 
+  // Subscribes to custom/storage updates, polls every 5 seconds, and closes on outside clicks.
   useEffect(() => {
     fetchNotifications();
 
@@ -158,8 +166,10 @@ export default function NotificationBell({ filter = "all" }) {
     });
   }, [rawNotifications, isSuperAdmin, currentUserId, filter]);
 
+  // Count unread notifications in the filtered list for the badge indicator.
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
+  // Marks a single notification as read without triggering row navigation.
   const handleMarkSingleRead = async (e, notifId) => {
     e.stopPropagation();
     try {
@@ -174,6 +184,7 @@ export default function NotificationBell({ filter = "all" }) {
     }
   };
 
+  // Marks a clicked notification as read, closes the dropdown, and navigates to the target page.
   const handleNotificationClick = async (notif) => {
     try {
       if (!notif.is_read) {
@@ -221,6 +232,7 @@ export default function NotificationBell({ filter = "all" }) {
     }
   };
 
+  // Marks all notifications matching the active filter as read.
   const handleMarkAllRead = async () => {
     try {
       await markAllNotificationsRead(filter, currentUserId);
@@ -246,6 +258,7 @@ export default function NotificationBell({ filter = "all" }) {
     }
   };
 
+  // Deletes a single notification item from storage and local state.
   const handleDeleteSingle = async (e, notifId) => {
     e.stopPropagation();
     try {
@@ -258,6 +271,7 @@ export default function NotificationBell({ filter = "all" }) {
     }
   };
 
+  // Removes all notifications matching the active category filter.
   const handleClearAll = async () => {
     try {
       await clearAllNotifications(filter, currentUserId);
@@ -283,6 +297,7 @@ export default function NotificationBell({ filter = "all" }) {
     }
   };
 
+  // Derive contextual header title and empty-state text from the active filter.
   const headerTitle =
     filter === "quotation"
       ? "Quotation Notifications"
@@ -297,6 +312,7 @@ export default function NotificationBell({ filter = "all" }) {
       ? "No invoice notifications."
       : "No notifications yet.";
 
+  // Render the bell button, unread badge, and collapsible notifications dropdown.
   return (
     <div className="notif-bell-container" ref={containerRef}>
       <button

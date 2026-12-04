@@ -1,3 +1,4 @@
+// Password reset page allowing users to set a new password via an emailed reset token
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -19,19 +20,23 @@ import { resetPassword } from "../services/authService";
 import ThemeToggle from "../components/ThemeToggle";
 
 export default function ResetPassword() {
+    // Extract reset token from route params or query string
     const { token: routeToken } = useParams();
     const [searchParams] = useSearchParams();
     const token = (routeToken || searchParams.get("token") || "").trim();
 
+    // Password input and visibility toggle state
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+    // Submission status state
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
 
+    // Validate password fields and submit the reset request to the auth service
     async function handleSubmit(event) {
         event.preventDefault();
         setError("");
@@ -72,6 +77,7 @@ export default function ResetPassword() {
         }
     }
 
+    // Render split branding and password reset form card
     return (
         <main className="min-h-screen w-full bg-slate-100/80 dark:bg-[#060a14] flex items-center justify-center p-3 sm:p-5">
             <div style={{ position: "fixed", top: "20px", right: "24px", zIndex: 100 }}>

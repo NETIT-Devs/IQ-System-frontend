@@ -1,3 +1,4 @@
+// Invoices management page for listing, filtering, creating, editing, approving, paying, and exporting invoices.
 import { useEffect, useMemo, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, useOutletContext } from "react-router-dom";
@@ -62,6 +63,7 @@ import { getAuthenticatedUser } from "../utils/authStorage";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Invoices.css";
 
+// Filter options for invoice payment and approval status dropdowns
 const statusFilterOptions = [
   { label: "All Statuses", value: "All", color: "#64748b" },
   { label: "Paid", value: "Paid", color: "#16a34a" },
@@ -75,6 +77,7 @@ const statusFilterOptions = [
   { label: "Rejected", value: "Rejected", color: "#dc2626" },
 ];
 
+// Preset date range options for invoice list filtering
 const dateRangeOptions = [
   { label: "All time", value: "all", desc: "Show all records" },
   { label: "Last 7 days", value: "week", desc: "Past 7 days" },
@@ -82,6 +85,7 @@ const dateRangeOptions = [
   { label: "Last 1 year", value: "year", desc: "Past 365 days" },
 ];
 
+// Format numeric amount with currency prefix
 function formatCurrency(amount, currency = "LKR") {
   return `${currency} ${(Number(amount) || 0).toLocaleString("en-LK", {
     minimumFractionDigits: 2,
@@ -126,6 +130,7 @@ function getCreatorRole(inv) {
   return role || "Admin";
 }
 
+// Determine normalized approval status label for an invoice
 function getInvoiceApprovalStatus(inv) {
   const s = String(inv?.status || "").trim().toLowerCase();
   if (s === "pending approval" || inv?.approval_status === "Pending") {
@@ -140,6 +145,7 @@ function getInvoiceApprovalStatus(inv) {
   return "Approved";
 }
 
+// Determine normalized payment status label for an invoice
 function getInvoicePaymentStatus(inv) {
   const s = String(inv?.status || "").trim().toLowerCase();
   if (s === "draft") return "Draft";
@@ -159,6 +165,7 @@ function getInvoicePaymentStatus(inv) {
   return "Unpaid";
 }
 
+// Main Invoices page component
 export default function Invoices() {
   const { openSidebar } = useOutletContext() || {};
   const { logoUrl, companyName } = useCompanyBranding();
@@ -630,6 +637,7 @@ export default function Invoices() {
     dateFilter !== "all" ||
     hasActiveCustomRange;
 
+  // Render full-page invoice creation view when creating a new invoice
   const isCreateScreen = isFormOpen && !editingInvoice;
 
   if (isCreateScreen) {

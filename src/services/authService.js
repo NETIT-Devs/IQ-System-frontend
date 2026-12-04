@@ -1,4 +1,5 @@
 
+// Authentication API service for login, registration, and password reset flows
 import API_BASE_URL from "./api";
 
 // Login user

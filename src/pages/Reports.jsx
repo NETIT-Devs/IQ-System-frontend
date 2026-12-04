@@ -1,3 +1,4 @@
+// Reports and analytics page displaying quotation/invoice summaries, charts, records table, and CSV export
 import MobileBottomNav from "../components/MobileBottomNav";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -38,6 +39,7 @@ const API_ENDPOINTS = {
   fallbackInvoices: "/api/invoices",
 };
 
+// Default zeroed summary metrics used before data loads
 const EMPTY_SUMMARY = {
   totalInvoices: 0,
   totalQuotations: 0,
@@ -57,16 +59,19 @@ const EMPTY_SUMMARY = {
   approvedQuotationValue: 0,
 };
 
+// Check whether a quotation was accepted by the customer
 function isCustomerAccepted(q) {
   const cs = String(q?.customer_status || "").trim().toLowerCase();
   return cs === "customer accepted" || cs === "accepted";
 }
 
+// Check whether a quotation was rejected by the customer
 function isCustomerRejected(q) {
   const cs = String(q?.customer_status || "").trim().toLowerCase();
   return cs === "customer rejected" || cs === "rejected";
 }
 
+// Resolve the canonical status label for quotation reports and charts
 function resolveQuotationReportStatus(q) {
   if (!q) return "Draft";
   if (isCustomerAccepted(q)) {
@@ -160,6 +165,7 @@ function extractArray(response) {
   return [];
 }
 
+// Unwrap a plain object payload from an API response envelope
 function extractObject(response) {
   return response?.data && !Array.isArray(response.data)
     ? response.data
@@ -176,6 +182,7 @@ function formatCurrency(value) {
   }).format(amount);
 }
 
+// Format integer counts using Sri Lankan locale grouping
 function formatNumber(value) {
   return new Intl.NumberFormat("en-LK").format(Number(value) || 0);
 }
@@ -193,6 +200,7 @@ function toLocalDateStr(value) {
   return `${y}-${m}-${d}`;
 }
 
+// Resolve the effective date for a quotation or invoice record
 function resolveRecordDate(record, isQuotation) {
   if (!record) return "";
   if (isQuotation) {
@@ -211,6 +219,7 @@ function resolveRecordDate(record, isQuotation) {
   return iDate || cDate || "";
 }
 
+// Format a date value as DD Mon YYYY for table display
 function formatDate(value) {
   if (!value) return "—";
   try {
@@ -524,6 +533,7 @@ export default function Reports() {
   const periodDropdownRef = useRef(null);
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Close report type and period dropdowns on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -557,6 +567,7 @@ export default function Reports() {
   const [error, setError] = useState("");
   const [isUsingLiveCalculated, setIsUsingLiveCalculated] = useState(false);
 
+  // Fetch report datasets from backend endpoints with live record fallbacks
   const fetchReports = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -668,10 +679,12 @@ export default function Reports() {
     }
   }, []);
 
+  // Load report data on initial mount
   useEffect(() => {
     Promise.resolve().then(fetchReports);
   }, [fetchReports]);
 
+  // Active time-period filter object passed to period filtering helper
   const periodFilter = useMemo(
     () => ({
       period: selectedPeriod,
@@ -681,6 +694,7 @@ export default function Reports() {
     [selectedPeriod, customRange.startDate, customRange.endDate]
   );
 
+  // Quotations filtered by the selected reporting period
   const periodQuotations = useMemo(
     () =>
       filterByOverviewPeriod(quotations, periodFilter, (q) =>
@@ -689,6 +703,7 @@ export default function Reports() {
     [quotations, periodFilter]
   );
 
+  // Invoices filtered by the selected reporting period
   const periodInvoices = useMemo(
     () =>
       filterByOverviewPeriod(invoices, periodFilter, (inv) =>
@@ -697,6 +712,7 @@ export default function Reports() {
     [invoices, periodFilter]
   );
 
+  // Aggregate monthly revenue totals from accepted quotations or invoices
   const monthlyIncome = useMemo(() => {
     if (
       selectedPeriod === "all" &&
@@ -755,6 +771,7 @@ export default function Reports() {
     periodInvoices,
   ]);
 
+  // Compute summary KPIs across period-filtered quotations and invoices
   const summary = useMemo(() => {
     if (
       selectedPeriod === "all" &&
@@ -924,6 +941,7 @@ export default function Reports() {
     });
   }, [allRecords, searchTerm, reportType]);
 
+  // Sum the monetary value of currently displayed search-filtered records
   const totalFilteredValue = useMemo(() => {
     return currentRecords.reduce((sum, record) => {
       const amount = Number(
@@ -1026,6 +1044,7 @@ export default function Reports() {
     document.body.removeChild(link);
   };
 
+  // Render reports header, filters, summary cards, charts, and records table
   return (
     <main className="reports-page">
       {/* Top bar header matching Overview styling */}

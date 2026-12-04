@@ -25,7 +25,7 @@ import { downloadQuotationPdf } from "../utils/pdfGenerator";
 import { getAuthenticatedUser } from "../utils/authStorage";
 import "./QuotationDetails.css";
 
-// Format date into human-readable representation
+// Resolve the display status label based on creator role, approval state, and quotation status
 function getDetailsStatus(q) {
   if (!q) return "Draft";
   const approval = String(q.approval_status || "").trim().toLowerCase();
@@ -49,6 +49,7 @@ function getDetailsStatus(q) {
   return q.status || "Draft";
 }
 
+// Format the creator's role and name for header display
 function getCreatorDisplay(q) {
   if (!q) return "Admin";
   const role = String(q.created_by_role || "").trim().toLowerCase();
@@ -60,6 +61,7 @@ function getCreatorDisplay(q) {
   return roleName;
 }
 
+// Format date string into human-readable DD Mon YYYY representation
 function formatDate(dateString) {
   if (!dateString) return "Not specified";
   try {
@@ -91,6 +93,7 @@ export default function QuotationDetails({
   onEdit,
   onUpdate,
 }) {
+  // Quotation, company, customer, and UI loading/error state
   const [quotation, setQuotation] = useState(propQuotation);
   const [companyDetails, setCompanyDetails] = useState({});
   const [customerDetails, setCustomerDetails] = useState({});
@@ -99,6 +102,7 @@ export default function QuotationDetails({
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [error, setError] = useState("");
 
+  // Resolve authenticated user permissions for PDF export
   const authUser = getAuthenticatedUser();
   const currentUserId = authUser?.user_id || authUser?.id;
   const isSuperAdmin =
@@ -106,6 +110,7 @@ export default function QuotationDetails({
     authUser?.role === "super_admin";
   const canDownloadPdf = isSuperAdmin || getDetailsStatus(quotation) === "Approved";
 
+  // Sync incoming quotation prop and hydrate any locally cached advance price
   useEffect(() => {
     if (propQuotation) {
       let q = propQuotation;
@@ -324,8 +329,10 @@ export default function QuotationDetails({
     }
   };
 
+  // Return nothing if no quotation is available and loading has finished
   if (!quotation && !loading) return null;
 
+  // Derived currency, line items, and payment balance totals
   const currency = quotation?.currency || "LKR";
   const items = Array.isArray(quotation?.items) ? quotation.items : [];
   const currentCustStatus = quotation?.customer_status || "Not Sent";
@@ -340,6 +347,7 @@ export default function QuotationDetails({
   const grandTotal = Number(quotation?.total_amount || 0);
   const remainingBalance = Math.max(0, grandTotal - advancePrice);
 
+  // Render quotation details modal overlay
   return (
     <div className="qd-overlay">
       <div className="qd-card">

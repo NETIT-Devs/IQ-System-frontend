@@ -1,3 +1,4 @@
+// User Management page for creating, editing, toggling, deleting, and transferring administrator accounts
 import MobileBottomNav from "../components/MobileBottomNav";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -39,6 +40,7 @@ import { getAuthenticatedUser } from "../utils/authStorage";
 import "./UserManagement.css";
 import ThemeToggle from "../components/ThemeToggle";
 
+// Format an ISO date string as DD Mon YYYY for the accounts table
 function formatDate(dateStr) {
   if (!dateStr) return "—";
   try {
@@ -70,6 +72,7 @@ export default function UserManagement() {
   const [openUmDropdown, setOpenUmDropdown] = useState(null); // null | "role" | "status"
   const umDropdownRef = useRef(null);
 
+  // Close role/status filter dropdowns when clicking outside
   useEffect(() => {
     function handleOutsideClick(e) {
       if (
@@ -124,6 +127,7 @@ export default function UserManagement() {
   const [transferSubmitting, setTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState("");
 
+  // Fetch all user accounts from the backend service
   async function loadData() {
     setLoading(true);
     setError("");
@@ -144,6 +148,7 @@ export default function UserManagement() {
     }
   }
 
+  // Load user accounts on initial mount
   useEffect(() => {
     loadData();
   }, []);
@@ -364,6 +369,7 @@ export default function UserManagement() {
     setShowTransferPassword(false);
   }
 
+  // Sync recipient email when a target administrator is chosen from the dropdown
   function handleTargetUserChange(userId) {
     setTransferTargetUserId(userId);
     const found = users.find((u) => String(u.user_id) === String(userId));
@@ -372,6 +378,7 @@ export default function UserManagement() {
     }
   }
 
+  // Validate transfer form inputs and advance to the confirmation step
   function handleProceedToConfirm(e) {
     e.preventDefault();
     setTransferError("");
@@ -389,6 +396,7 @@ export default function UserManagement() {
     setTransferStep(2);
   }
 
+  // Execute the account/data transfer and sign out if transferring the current Super Admin
   async function handleExecuteTransfer() {
     if (!transferModalUser) return;
 
@@ -430,6 +438,7 @@ export default function UserManagement() {
     }
   }
 
+  // Render user management header, filter toolbar, accounts table, and action modals
   return (
     <main className="um-page">
       {/* Top Header */}

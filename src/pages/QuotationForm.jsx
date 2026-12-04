@@ -1,5 +1,6 @@
 
 
+// Quotation creation and editing form supporting line items, deliverables, customer lookup, and PDF export
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   FileText,
@@ -65,6 +66,7 @@ const initialItem = {
   tax_rate: "",
 };
 
+// Resolve the select option value matching a service item name in the catalog
 function getServiceOptionValue(serviceCatalog, itemName) {
   const service = serviceCatalog.find((item) => item.item_name === itemName);
   return service ? String(service.service_id ?? service.item_name) : "";
@@ -189,6 +191,7 @@ export default function QuotationForm({
     return role.includes("super");
   }, [authUser]);
 
+  // Allow PDF download for Super Admins or already-approved quotations
   const canDownloadFormPdf = useMemo(() => {
     if (isSuperAdmin) return true;
     const status = String(initialData?.status || "").trim().toLowerCase();
@@ -447,6 +450,7 @@ export default function QuotationForm({
     };
   }, [hasInitialTerms]);
 
+  // Retry loading registered customers after a fetch failure
   async function retryCustomerLoad() {
     try {
       const customerList = await getAllRegisteredCustomers();
@@ -459,6 +463,7 @@ export default function QuotationForm({
     }
   }
 
+  // Retry loading service catalog presets after a fetch failure
   async function retryServiceLoad() {
     try {
       setServiceCatalog(await getQuotationItemOptions());
@@ -468,6 +473,7 @@ export default function QuotationForm({
     }
   }
 
+  // Retry loading company branding details after a fetch failure
   async function retryCompanyLoad() {
     try {
       setCompanyDetails(await getCompanyDetails());
@@ -685,6 +691,7 @@ export default function QuotationForm({
     }, 0);
   };
 
+  // Open the modal dialog to insert a custom section heading at the current cursor position
   const addDeliverableCustomHeading = (itemIndex) => {
     const textarea = deliverablesTextareaRefs.current[itemIndex];
     const cur = items[itemIndex]?.description || "";
@@ -710,6 +717,7 @@ export default function QuotationForm({
     });
   };
 
+  // Insert the confirmed heading and an initial bullet point into the item description
   const handleConfirmAddHeading = () => {
     const heading = headingModalState.value?.trim();
     if (!heading) return;
@@ -756,6 +764,7 @@ export default function QuotationForm({
     setHeadingModalState({ isOpen: false, itemIndex: null, value: "", cursorPos: null });
   };
 
+  // Auto-continue or exit bulleted lists on Enter in the deliverables textarea
   const handleDeliverablesKeyDown = (e, itemIndex) => {
     if (e.key === "Enter" && !e.shiftKey) {
       const textarea = e.target;
@@ -797,6 +806,7 @@ export default function QuotationForm({
     }
   };
 
+  // Auto-format bulleted lines on Enter in the hosting & domain textarea
   const handleHostingKeyDown = (e, itemIndex) => {
     if (e.key === "Enter" && !e.shiftKey) {
       const textarea = e.target;
@@ -939,6 +949,7 @@ export default function QuotationForm({
     };
   }, [items, formData.discount_amount]);
 
+  // Guard flags when advance payment or discount exceeds allowed totals
   const isAdvanceExceeded = Boolean(
     formData.advance_price && Number(formData.advance_price) > totals.total
   );
@@ -1441,6 +1452,7 @@ export default function QuotationForm({
     })),
   };
 
+  // Shared form body rendered inside either full-page or modal layout
   const formElement = (
     <form onSubmit={handleSaveQuotation} noValidate>
       <div className={`qf-body ${isPage ? "qf-page-body" : ""}`}>
@@ -2519,6 +2531,7 @@ export default function QuotationForm({
     </form>
   );
 
+  // Render full-page layout when displayed as a standalone screen
   if (isPage) {
     return (
       <div className="qf-page-screen">
@@ -2550,6 +2563,7 @@ export default function QuotationForm({
     );
   }
 
+  // Render modal overlay layout when opened on top of another view
   return (
     <div
       className="qf-modal-overlay"

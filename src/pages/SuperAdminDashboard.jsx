@@ -1,3 +1,4 @@
+// Super Admin overview dashboard displaying KPIs, financial charts, approval queue, and recent invoices
 import MobileBottomNav from "../components/MobileBottomNav";
 
 import { useEffect, useState, useRef, useMemo } from "react";
@@ -31,6 +32,7 @@ import { filterByOverviewPeriod } from "../utils/formatters";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./SuperAdminDashboard.css";
 
+// Set of implemented route paths enabled for quick-access navigation
 const BUILT_PATHS = new Set([
   "/super-admin-dashboard",
   "/quotations",
@@ -439,6 +441,7 @@ function EmptyState({ icon: Icon, title, description }) {
   );
 }
 
+// Derive the payment status label from invoice amounts, due date, and workflow status
 function getInvoicePaymentStatus(inv) {
   const s = String(inv?.status || "").trim().toLowerCase();
   if (s === "draft") return "Draft";
@@ -457,6 +460,7 @@ function getInvoicePaymentStatus(inv) {
   return "Unpaid";
 }
 
+// Map an invoice record to its display badge label and CSS modifier class
 function getInvoiceStatusBadge(inv) {
   const s = String(inv?.status || "").trim().toLowerCase();
   const a = String(inv?.approval_status || "").trim().toLowerCase();
@@ -507,6 +511,7 @@ export default function SuperAdminDashboard() {
   const searchInputRef = useRef(null);
 
   useEffect(() => {
+  // Close search dropdowns when clicking or tapping outside the search container
     function handleClickOutside(event) {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
         setIsSearchOpen(false);
@@ -521,6 +526,7 @@ export default function SuperAdminDashboard() {
     };
   }, []);
 
+  // Filter searchable dashboard pages matching the current query
   const matchingDashboardItems = useMemo(() => {
     if (!search.trim()) return [];
     const query = search.trim().toLowerCase();
@@ -533,6 +539,7 @@ export default function SuperAdminDashboard() {
     );
   }, [search]);
 
+  // Filter quick-access links by the current search input
   const filteredQuickLinks = useMemo(() => {
     if (!search.trim()) return quickLinks;
     const query = search.trim().toLowerCase();
@@ -543,6 +550,7 @@ export default function SuperAdminDashboard() {
     );
   }, [search]);
 
+  // Navigate to the top matching page when the search form is submitted
   function handleSearchSubmit(e) {
     if (e) e.preventDefault();
     if (matchingDashboardItems.length > 0) {
@@ -553,11 +561,13 @@ export default function SuperAdminDashboard() {
     }
   }
 
+  // Navigate to a dashboard route path
   function navigateTo(path) {
     navigate(path);
   }
 
   useEffect(() => {
+  // Load quotations, customers, invoices, and pending payments on mount and poll every 10 seconds
     let isMounted = true;
     async function loadData() {
       try {
@@ -598,6 +608,7 @@ export default function SuperAdminDashboard() {
     };
   }, []);
 
+  // Filter customers, quotations, and invoices by the selected overview period
   const filteredCustomers = useMemo(
     () =>
       filterByOverviewPeriod(
@@ -628,6 +639,7 @@ export default function SuperAdminDashboard() {
     [invoices, dateRange]
   );
 
+  // Select the 5 most recent invoices sorted by date and ID descending
   const recentInvoices = useMemo(() => {
     const list = Array.isArray(filteredInvoices) ? filteredInvoices : [];
     return [...list]
@@ -640,6 +652,7 @@ export default function SuperAdminDashboard() {
       .slice(0, 5);
   }, [filteredInvoices]);
 
+  // Count filtered invoices by payment status category
   const invoicePaymentSummary = useMemo(() => {
     const summary = { paid: 0, unpaid: 0, partiallyPaid: 0, overdue: 0 };
     const list = Array.isArray(filteredInvoices) ? filteredInvoices : [];
@@ -655,6 +668,7 @@ export default function SuperAdminDashboard() {
     return summary;
   }, [filteredInvoices]);
 
+  // Count Admin-created quotations awaiting Super Admin approval
   const pendingQuotationsCount = useMemo(() => {
     return quotations.filter((q) => {
       const s = String(q.status || "").trim().toLowerCase();
@@ -671,6 +685,7 @@ export default function SuperAdminDashboard() {
     }).length;
   }, [quotations]);
 
+  // Count Admin-created invoices awaiting Super Admin approval
   const pendingInvoicesCount = useMemo(() => {
     return invoices.filter((inv) => {
       const s = String(inv.status || inv.payment_status || "").trim().toLowerCase();
@@ -692,6 +707,7 @@ export default function SuperAdminDashboard() {
   const pendingApprovalsCount = totalPendingApprovals;
 
 
+  // Calculate quotation counts and percentages across workflow stages
   const quotationDistribution = useMemo(() => {
     const counts = { draft: 0, pending: 0, approved: 0, rejected: 0 };
     const list = Array.isArray(filteredQuotations) ? filteredQuotations : [];
@@ -743,6 +759,7 @@ export default function SuperAdminDashboard() {
     };
   }, [filteredQuotations]);
 
+  // Sum unpaid balances across active filtered invoices
   const outstandingBalance = useMemo(() => {
     return filteredInvoices.reduce((sum, inv) => {
       const s = String(inv?.status || "").trim().toLowerCase();
@@ -754,6 +771,7 @@ export default function SuperAdminDashboard() {
     }, 0);
   }, [filteredInvoices]);
 
+  // Summary KPI card definitions for the top dashboard grid
   const dynamicStats = [
     {
       title: "Total Customers",

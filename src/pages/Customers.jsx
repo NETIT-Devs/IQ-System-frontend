@@ -1,3 +1,4 @@
+// Customers management page displaying customer records, quotation/invoice breakdowns, filtering, and edit/delete actions.
 import MobileBottomNav from "../components/MobileBottomNav";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -40,6 +41,7 @@ import { getAuthenticatedUser } from "../utils/authStorage";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Customers.css";
 
+// Local storage keys for customer pinning, edits, deletions, and invoice status overrides
 const PINNED_STORAGE_KEY = "iq_pinned_daily_customers";
 const UNPINNED_STORAGE_KEY = "iq_unpinned_regular_customers";
 const CUSTOMER_EDITS_STORAGE_KEY = "iq_customer_edits_v1";
@@ -47,11 +49,13 @@ const DELETED_CUSTOMERS_STORAGE_KEY = "iq_deleted_customer_ids_v1";
 const LEGACY_DELETED_CUSTOMERS_STORAGE_KEY = "deletedCustomerIds";
 const INVOICE_STATUS_STORAGE_KEY = "iq_customer_invoice_statuses_v1";
 
+// Strip non-digit characters from a phone number for normalized matching
 function normalizePhoneNumber(phone) {
   if (!phone) return "";
   return String(phone).replace(/\D/g, "");
 }
 
+// Compare two phone numbers allowing formatting and country-code prefix differences
 function isPhoneMatch(phone1, phone2) {
   const p1 = String(phone1 || "").trim();
   const p2 = String(phone2 || "").trim();
@@ -72,6 +76,7 @@ function isPhoneMatch(phone1, phone2) {
   return false;
 }
 
+// Case-insensitive exact comparison for two email addresses
 function isEmailMatch(email1, email2) {
   const e1 = String(email1 || "").trim().toLowerCase();
   const e2 = String(email2 || "").trim().toLowerCase();
@@ -79,6 +84,7 @@ function isEmailMatch(email1, email2) {
   return e1 === e2;
 }
 
+// Safely read and parse a JSON value from localStorage
 function readJsonStorage(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -88,6 +94,7 @@ function readJsonStorage(key, fallback) {
   }
 }
 
+// Safely serialize and write a JSON value to localStorage
 function writeJsonStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -190,6 +197,7 @@ function getInvoiceApprovalStatus(inv) {
   return "Approved";
 }
 
+// Main Customers page component
 export default function Customers() {
   const { openSidebar } = useOutletContext() || {};
   const { logoUrl, companyName } = useCompanyBranding();
@@ -356,7 +364,7 @@ export default function Customers() {
   const [editError, setEditError] = useState("");
   const [customerToDelete, setCustomerToDelete] = useState(null);
 
-  // New Customer Form State (unchanged)
+  // State for the new customer creation form
   const [newCustomer, setNewCustomer] = useState({
     customer_name: "",
     company_name: "",
@@ -2701,7 +2709,7 @@ export default function Customers() {
         </div>
       )}
 
-      {/* Add New Customer Modal (Unchanged) */}
+      {/* Add New Customer Modal */}
       {showAddModal && (
         <div className="cust-modal-overlay" onClick={handleCloseAddModal}>
           <div

@@ -1,3 +1,4 @@
+// Modal for managing reusable catalog service types shown in the quotation creation form.
 import { useState, useEffect } from "react";
 import { X, Plus, Edit2, Trash2, Check, AlertCircle, Layers, DollarSign, RefreshCw } from "lucide-react";
 import {
@@ -8,14 +9,16 @@ import {
 } from "../services/quotationService";
 import "./QuotationSettings.css";
 
+// Renders the catalog service list with create, edit, and delete workflows.
 export default function QuotationFormSettingsModal({ isOpen, onClose, onServicesUpdated }) {
+  // Catalog records, loading/saving indicators, and status banners.
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Editing / Creating State
+  // Active create/edit mode flags and controlled form fields.
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({
@@ -29,6 +32,7 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     is_active: 1,
   });
 
+  // Fetches the latest service catalog list from the backend.
   const loadServices = async () => {
     try {
       setLoading(true);
@@ -42,6 +46,7 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     }
   };
 
+  // Reloads services and resets form state whenever the modal opens.
   useEffect(() => {
     if (isOpen) {
       loadServices();
@@ -49,6 +54,7 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     }
   }, [isOpen]);
 
+  // Resets editor state and clears feedback messages.
   const resetForm = () => {
     setIsEditing(false);
     setEditingId(null);
@@ -66,12 +72,14 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     setSuccess("");
   };
 
+  // Opens the form in create mode for a new service entry.
   const handleStartCreate = () => {
     resetForm();
     setIsEditing(true);
     setEditingId("new");
   };
 
+  // Populates the form with an existing service record for editing.
   const handleStartEdit = (service) => {
     setIsEditing(true);
     setEditingId(service.service_id);
@@ -89,6 +97,7 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     setSuccess("");
   };
 
+  // Validates and persists a newly created or updated catalog service.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -120,6 +129,7 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     }
   };
 
+  // Prompts for confirmation and deletes the selected service from the catalog.
   const handleDelete = async (service) => {
     const confirmDelete = window.confirm(
       `Are you sure you want to delete service "${service.item_name}"? Existing quotations will not be affected.`
@@ -139,8 +149,10 @@ export default function QuotationFormSettingsModal({ isOpen, onClose, onServices
     }
   };
 
+  // Do not mount modal markup when closed.
   if (!isOpen) return null;
 
+  // Render the modal dialog with either the service table or create/edit form.
   return (
     <div className="qs-modal-overlay" onClick={onClose}>
       <div className="qs-modal-box qs-modal-large" onClick={(e) => e.stopPropagation()}>

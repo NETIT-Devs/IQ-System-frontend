@@ -1,3 +1,4 @@
+// Sidebar navigation component for standard admin users.
 import { useState } from "react";
 import {
   BarChart3,
@@ -12,6 +13,7 @@ import { NavLink } from "react-router-dom";
 import SignOutModal from "./SignOutModal";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 
+// Navigation links displayed in the admin sidebar menu.
 const navigation = [
   { label: "Overview", icon: LayoutDashboard, path: "/admin-dashboard", isBuilt: true },
   { label: "Customers", icon: UserRound, path: "/admin/customers", isBuilt: true },
@@ -20,10 +22,14 @@ const navigation = [
   { label: "Reports & Analytics", icon: BarChart3, path: "/reports", isBuilt: true },
 ];
 
+// Renders the branded admin sidebar, navigation links, profile block, and sign-out modal.
 export default function AdminSidebar({ isOpen, onClose }) {
+  // Controls visibility of the sign-out confirmation modal.
   const [showSignOutModal, setShowSignOutModal] = useState(false);
+  // Loads dynamic company logo and name for the sidebar header.
   const { logoUrl, companyName } = useCompanyBranding();
 
+  // Clears stored authentication data and redirects to the login page.
   function handleConfirmSignOut() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("authUser");
@@ -32,6 +38,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
     window.location.assign("/login");
   }
 
+  // Render the sign-out modal, mobile backdrop overlay, and sidebar navigation drawer.
   return (
     <>
       <SignOutModal

@@ -152,6 +152,7 @@ export async function updateQuotationCustomerStatus(id, customer_status) {
   return await handleResponse(response);
 }
 
+// LocalStorage keys used for customer caching and creator tracking
 const ADDED_CUSTOMERS_STORAGE_KEY = "iq_added_customers";
 const CUSTOMER_CREATORS_STORAGE_KEY = "iq_customer_creators";
 const SUPER_ADMIN_CUSTOMERS_STORAGE_KEY = "iq_super_admin_customers_v1";
@@ -159,6 +160,7 @@ const ALL_CUSTOMERS_STORAGE_KEY = "iq_all_existing_customers_v1";
 const DELETED_CUSTOMERS_STORAGE_KEY = "iq_deleted_customer_ids_v1";
 const LEGACY_DELETED_CUSTOMERS_STORAGE_KEY = "iq_deleted_customer_ids";
 
+// Safely read and parse a JSON value from localStorage
 function readLocalJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -168,6 +170,7 @@ function readLocalJson(key, fallback) {
   }
 }
 
+// Safely serialize and store a JSON value in localStorage
 function writeLocalJson(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -176,6 +179,7 @@ function writeLocalJson(key, value) {
   }
 }
 
+// Resolve the current user's ID and role from stored user data or the JWT payload
 function getCurrentUserInfo() {
   let user = null;
   for (const storage of [localStorage, sessionStorage]) {
@@ -778,8 +782,10 @@ export async function rejectQuotation(id, reason) {
 // System Notifications (Real-time & Persistent)
 // ----------------------------------------------------
 
+// LocalStorage key for cached system notifications
 const NOTIFICATIONS_STORAGE_KEY = "iq_system_notifications_v2";
 
+// Read cached notifications from localStorage
 export function readStorageNotifications() {
   try {
     const raw = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
@@ -789,6 +795,7 @@ export function readStorageNotifications() {
   }
 }
 
+// Persist notifications array to localStorage
 export function writeStorageNotifications(notifications) {
   try {
     localStorage.setItem(
@@ -800,6 +807,7 @@ export function writeStorageNotifications(notifications) {
   }
 }
 
+// Broadcast a window event so notification badges and lists refresh
 export function notifyNotificationsChanged() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("iq-notifications-updated"));

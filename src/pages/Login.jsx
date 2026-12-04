@@ -1,4 +1,5 @@
 
+// Staff sign-in page for authenticating Admin and Super Admin accounts.
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -19,6 +20,7 @@ import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./login.css";
 import ThemeToggle from "../components/ThemeToggle";
 
+// Main Login page component
 export default function Login() {
     const navigate = useNavigate();
     const { logoUrl, companyName } = useCompanyBranding();

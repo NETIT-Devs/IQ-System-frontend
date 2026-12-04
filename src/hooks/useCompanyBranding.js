@@ -1,9 +1,8 @@
+// Custom hook and helpers for loading and caching company branding metadata
 import { useState, useEffect, useCallback } from "react";
 import API_BASE_URL from "../services/api";
 
-/**
- * Retrieve cached company branding for instant UI rendering without flicker.
- */
+// Retrieve cached company branding from localStorage for immediate initial render
 function getCachedBranding() {
   try {
     const cached = localStorage.getItem("company_branding");
@@ -13,9 +12,7 @@ function getCachedBranding() {
   }
 }
 
-/**
- * Resolve relative uploads path to absolute server URL.
- */
+// Resolve a relative company upload path to an absolute server URL
 export function resolveCompanyMediaUrl(path) {
   if (!path) return "";
   if (
@@ -29,10 +26,9 @@ export function resolveCompanyMediaUrl(path) {
   return `${API_BASE_URL}${cleanPath}`;
 }
 
-/**
- * Custom React hook for dynamic company branding across sidebar, headers, and login page.
- */
+// Custom React hook providing live company branding for headers, sidebars, and auth screens
 export function useCompanyBranding() {
+  // Seed initial state from cached branding to avoid UI flicker
   const cached = getCachedBranding();
   const [branding, setBranding] = useState({
     companyName: cached?.company_name || "Invoice & Quotation",
@@ -48,6 +44,7 @@ export function useCompanyBranding() {
     loading: false,
   });
 
+  // Fetch the latest branding from the backend and update cache and state
   const fetchBranding = useCallback(async () => {
     try {
       const token =
@@ -73,6 +70,7 @@ export function useCompanyBranding() {
       const c = data?.companySettings || data?.company;
 
       if (c) {
+        // Persist branding to localStorage and refresh component state
         localStorage.setItem("company_branding", JSON.stringify(c));
         setBranding({
           companyName: c.company_name || "Invoice & Quotation",
@@ -93,6 +91,7 @@ export function useCompanyBranding() {
     }
   }, []);
 
+  // Load branding on mount and re-fetch whenever company settings are updated
   useEffect(() => {
     fetchBranding();
 

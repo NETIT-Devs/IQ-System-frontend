@@ -1,3 +1,4 @@
+// System Audit Logs page for Super Admins to view and filter chronological user and workflow activity.
 import MobileBottomNav from "../components/MobileBottomNav";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -23,6 +24,7 @@ import { getAuthenticatedUser } from "../utils/authStorage";
 import ThemeToggle from "../components/ThemeToggle";
 import "./AuditLogs.css";
 
+// Format an ISO timestamp into a human-readable date and time string
 function formatTimestamp(ts) {
   if (!ts) return "—";
   try {
@@ -41,6 +43,7 @@ function formatTimestamp(ts) {
   }
 }
 
+// Convert a timestamp into a local YYYY-MM-DD date string for date filtering
 function getLocalDateString(ts) {
   if (!ts) return "";
   try {
@@ -55,6 +58,7 @@ function getLocalDateString(ts) {
   }
 }
 
+// Map an audit action label to its corresponding badge CSS class
 function getActionBadgeClass(action) {
   const a = String(action || "").toLowerCase();
   if (a.includes("delet")) return "audit-action-deleted";
@@ -67,11 +71,13 @@ function getActionBadgeClass(action) {
   return "audit-action-created";
 }
 
+// Main AuditLogs page component
 export default function AuditLogs() {
   const { openSidebar } = useOutletContext();
   const user = getAuthenticatedUser();
   const isSuperAdmin = String(user?.role || "").trim().toLowerCase() === "super admin";
 
+  // Audit log records, loading/error states, and active filter controls
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -82,6 +88,7 @@ export default function AuditLogs() {
   const [openAuditDropdown, setOpenAuditDropdown] = useState(null); // null | "category" | "role"
   const auditDropdownRef = useRef(null);
 
+  // Close open filter dropdowns when clicking outside the dropdown container
   useEffect(() => {
     function handleOutsideClick(e) {
       if (
@@ -95,6 +102,7 @@ export default function AuditLogs() {
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
+  // Fetch audit log entries from the backend API
   const loadLogs = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -110,6 +118,7 @@ export default function AuditLogs() {
     }
   }, []);
 
+  // Load audit logs on initial mount
   useEffect(() => {
     loadLogs();
   }, [loadLogs]);
@@ -198,6 +207,7 @@ export default function AuditLogs() {
     return { total, quotations, userEvents, logins };
   }, [logs]);
 
+  // Restrict access to Super Admin accounts
   if (!isSuperAdmin) {
     return (
       <main className="audit-page">

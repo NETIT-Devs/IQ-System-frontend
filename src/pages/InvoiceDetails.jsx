@@ -1,3 +1,4 @@
+// Modal viewer for displaying a formatted invoice sheet, recorded payment history, and PDF download/payment actions.
 import { useState, useEffect } from "react";
 import {
   X,
@@ -13,6 +14,7 @@ import { getAuthenticatedUser } from "../utils/authStorage";
 import InvoiceTemplate from "../components/InvoiceTemplate";
 import "./InvoiceDetails.css";
 
+// Format a numeric amount with its currency prefix
 function formatCurrency(amount, currency = "LKR") {
   return `${currency} ${(Number(amount) || 0).toLocaleString("en-LK", {
     minimumFractionDigits: 2,
@@ -20,6 +22,7 @@ function formatCurrency(amount, currency = "LKR") {
   })}`;
 }
 
+// Format ISO date string into DD Mon YYYY format
 function formatDate(str) {
   if (!str) return "—";
   try {
@@ -35,6 +38,7 @@ function formatDate(str) {
   }
 }
 
+// Main InvoiceDetails modal component
 export default function InvoiceDetails({
   invoice,
   isOpen,
@@ -47,6 +51,7 @@ export default function InvoiceDetails({
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [detailedInvoice, setDetailedInvoice] = useState(null);
 
+  // Fetch full invoice details when opened with a summary row that lacks line items
   useEffect(() => {
     if (isOpen && invoice?.invoice_id && (!Array.isArray(invoice.items) || invoice.items.length === 0)) {
       getInvoiceById(invoice.invoice_id)
@@ -76,6 +81,7 @@ export default function InvoiceDetails({
     company_address: address,
   };
 
+  // Determine PDF download eligibility based on user role and approval status
   const authUser = getAuthenticatedUser();
   const isSuperAdmin =
     String(authUser?.role || "").trim().toLowerCase() === "super admin" ||
@@ -88,6 +94,7 @@ export default function InvoiceDetails({
       !["draft", "pending", "rejected"].includes(invApproval));
   const canDownloadPdf = isSuperAdmin || isApproved;
 
+  // Fetch latest invoice and company details and trigger invoice PDF download
   async function handleDownloadPdf() {
     if (!canDownloadPdf) return;
     try {

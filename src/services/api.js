@@ -1,5 +1,5 @@
-// Central API configuration.
-// The URL can be changed in the frontend .env file.
+// Central API configuration
+// Base backend URL, configurable via VITE_API_BASE_URL in the frontend .env file
 
 const API_BASE_URL =
     import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";

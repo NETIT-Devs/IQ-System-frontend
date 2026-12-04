@@ -1,6 +1,10 @@
+// Utilities for parsing, formatting, and categorizing quotation service deliverables
+
+// Pattern matching recognized section headings in service descriptions
 const SECTION_LABEL_REGEX =
   /^(Description|Core\s*features?|Maintenance\s*(?:&|and)?\s*support|Content\s*(?:&|and)?\s*SEO|Deliverables?|Scope)\s*:\s*(.*)$/i;
 
+// Section labels whose inline items should be split on top-level commas
 const COMMA_SPLIT_LABELS = new Set([
   "core features",
   "core feature",
@@ -13,6 +17,7 @@ const COMMA_SPLIT_LABELS = new Set([
   "deliverable",
 ]);
 
+// Normalize a raw section label into a consistent display heading
 function normalizeSectionTitle(rawLabel) {
   const lower = String(rawLabel || "").trim().toLowerCase();
   if (lower === "description") return "Description";
@@ -25,6 +30,7 @@ function normalizeSectionTitle(rawLabel) {
   return String(rawLabel || "").trim();
 }
 
+// Split a string on commas while ignoring commas nested inside parentheses
 function splitOutsideParens(text) {
   const parts = [];
   let current = "";
@@ -46,6 +52,7 @@ function splitOutsideParens(text) {
   return parts;
 }
 
+// Strip leading bullet symbols or numbered list prefixes from a line
 function stripBulletPrefix(line) {
   return String(line || "")
     .trim()
@@ -54,9 +61,7 @@ function stripBulletPrefix(line) {
     .trim();
 }
 
-/**
- * Split a service deliverable string into clean individual points.
- */
+// Split a service deliverable string into clean individual points
 export function splitDeliverablePoints(rawValue, { splitCommas = false } = {}) {
   const raw = String(rawValue || "").trim();
   if (!raw) return [];

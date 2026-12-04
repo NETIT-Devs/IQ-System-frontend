@@ -1,3 +1,4 @@
+// Forgot Password page allowing staff users to request a password reset link by email.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, ArrowLeft, ShieldCheck, Send } from "lucide-react";
@@ -5,12 +6,15 @@ import { requestPasswordReset } from "../services/authService";
 import "./ForgotPassword.css";
 import ThemeToggle from "../components/ThemeToggle";
 
+// Main ForgotPassword component
 export default function ForgotPassword() {
+    // Form input and submission feedback state
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
+    // Validate the email address and request a password reset link from the backend
     async function handleSubmit(event) {
         event.preventDefault();
 

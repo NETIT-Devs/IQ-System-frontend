@@ -1,3 +1,4 @@
+// Modal for customizing quotation PDF headings, custom sections, footer notes, and default terms.
 import { useState, useEffect } from "react";
 import {
   X,
@@ -15,16 +16,19 @@ import {
 } from "../services/quotationService";
 import "./QuotationSettings.css";
 
+// Renders the quotation PDF template editor with a live layout preview.
 export default function QuotationTemplateSettingsModal({
   isOpen,
   onClose,
   onTemplateUpdated,
 }) {
+  // Async status flags and user feedback messages.
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Controlled template metadata fields persisted to company settings.
   const [form, setForm] = useState({
     company_name: "",
     pdf_heading: "QUOTATION",
@@ -34,8 +38,10 @@ export default function QuotationTemplateSettingsModal({
     default_terms_and_conditions: "",
   });
 
+  // Dynamic list of custom PDF heading/sub-text sections.
   const [sections, setSections] = useState([]);
 
+  // Loads existing company PDF template settings and parses saved custom sections.
   const loadSettings = async () => {
     try {
       setLoading(true);
@@ -74,6 +80,7 @@ export default function QuotationTemplateSettingsModal({
     }
   };
 
+  // Fetches current settings and clears stale banners whenever the modal opens.
   useEffect(() => {
     if (isOpen) {
       loadSettings();
@@ -82,6 +89,7 @@ export default function QuotationTemplateSettingsModal({
     }
   }, [isOpen]);
 
+  // Appends a new blank custom PDF section block.
   const handleAddSection = () => {
     setSections((prev) => [
       ...prev,
@@ -93,16 +101,19 @@ export default function QuotationTemplateSettingsModal({
     ]);
   };
 
+  // Updates a single field of a custom section at the given index.
   const handleUpdateSection = (index, field, value) => {
     setSections((prev) =>
       prev.map((sec, idx) => (idx === index ? { ...sec, [field]: value } : sec))
     );
   };
 
+  // Removes a custom section block by its list index.
   const handleDeleteSection = (index) => {
     setSections((prev) => prev.filter((_, idx) => idx !== index));
   };
 
+  // Validates inputs, strips empty custom sections, and saves template settings.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -142,8 +153,10 @@ export default function QuotationTemplateSettingsModal({
     }
   };
 
+  // Skip rendering when the modal is closed.
   if (!isOpen) return null;
 
+  // Render the modal dialog containing the live PDF preview and settings form.
   return (
     <div className="qs-modal-overlay" onClick={onClose}>
       <div

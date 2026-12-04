@@ -1,3 +1,4 @@
+// Admin Dashboard page displaying business overview, financial charts, pending submissions, and recent invoices.
 import MobileBottomNav from "../components/MobileBottomNav";
 
 import { useEffect, useState, useRef, useMemo } from "react";
@@ -30,7 +31,7 @@ import { filterByOverviewPeriod } from "../utils/formatters";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./AdminDashboard.css";
 
-// Summary cards .
+// Default summary card definitions for the dashboard metrics row
 const statistics = [
   {
     title: "Total Customers",
@@ -62,6 +63,7 @@ const statistics = [
   },
 ];
 
+// Routes that are implemented and navigable from dashboard shortcuts
 const BUILT_PATHS = new Set([
   "/admin-dashboard",
   "/quotations",
@@ -434,6 +436,7 @@ function InvoiceStatusChart({ invoices = [] }) {
   );
 }
 
+// Derive normalized payment status label for an invoice record
 function getInvoicePaymentStatus(inv) {
   const s = String(inv?.status || "").trim().toLowerCase();
   if (s === "draft") return "Draft";
@@ -452,6 +455,7 @@ function getInvoicePaymentStatus(inv) {
   return "Unpaid";
 }
 
+// Map an invoice record to its display badge label and CSS modifier class
 function getInvoiceStatusBadge(inv) {
   const s = String(inv?.status || "").trim().toLowerCase();
   const a = String(inv?.approval_status || "").trim().toLowerCase();
@@ -499,6 +503,7 @@ export default function AdminDashboard() {
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
 
+  // Close search dropdowns when clicking or tapping outside the search container
   useEffect(() => {
     function handleClickOutside(event) {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
@@ -550,6 +555,7 @@ export default function AdminDashboard() {
     navigate(path);
   }
 
+  // Fetch quotations, customers, and invoices on mount and poll periodically for live updates
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
@@ -584,6 +590,7 @@ export default function AdminDashboard() {
     };
   }, []);
 
+  // Filter customers, quotations, and invoices by the selected overview period
   const filteredCustomers = useMemo(
     () =>
       filterByOverviewPeriod(
@@ -614,6 +621,7 @@ export default function AdminDashboard() {
     [invoices, dateRange]
   );
 
+  // Build top 5 most recent invoices sorted by invoice date and ID
   const recentInvoices = useMemo(() => {
     const list = Array.isArray(filteredInvoices) ? filteredInvoices : [];
     return [...list]
@@ -641,6 +649,7 @@ export default function AdminDashboard() {
     return summary;
   }, [filteredInvoices]);
 
+  // Calculate total unpaid balance across active filtered invoices
   const outstandingBalance = useMemo(() => {
     return filteredInvoices.reduce((sum, inv) => {
       const s = String(inv?.status || "").trim().toLowerCase();
@@ -682,6 +691,7 @@ export default function AdminDashboard() {
   const pendingCount = totalPendingSubmissions;
 
 
+  // Compute quotation status counts and percentages for the distribution panel
   const quotationDistribution = useMemo(() => {
     const counts = { draft: 0, pending: 0, approved: 0, rejected: 0 };
     const list = Array.isArray(filteredQuotations) ? filteredQuotations : [];
@@ -733,6 +743,7 @@ export default function AdminDashboard() {
     };
   }, [filteredQuotations]);
 
+  // Build live summary stat cards from filtered dashboard metrics
   const dynamicStats = [
     {
       title: "Total Customers",
@@ -769,7 +780,7 @@ export default function AdminDashboard() {
 
   return (
     <>
-      {/* Top bar with  */}
+      {/* Top bar header */}
       <header className="sa-topbar">
         <div className="sa-topbar-left">
           <button

@@ -1,5 +1,6 @@
-// Monthly document number formatting and sequential helpers (QUO-YYMM-NNN / INV-YYMM-NNN).
+// Monthly document number formatting, sequential helpers, and overview period filters
 
+// Extract a YYMM code from a YYYY-MM-DD date string, defaulting to the current month
 export function getYearMonthCode(dateStr) {
   const raw = String(dateStr || "").trim();
   const match = raw.match(/^(\d{4})-(\d{2})/);
@@ -12,6 +13,7 @@ export function getYearMonthCode(dateStr) {
   return `${yy}${mm}`;
 }
 
+// Compute the next sequential document number (PREFIX-YYMM-NNN) for a given month
 export function getNextSequenceNumber(
   prefix,
   existingNumbers = [],
@@ -37,6 +39,7 @@ export function getNextSequenceNumber(
   return `${upperPrefix}-${yymm}-${String(nextSeq).padStart(3, "0")}`;
 }
 
+// Generate the next sequential quotation number (QUO-YYMM-NNN)
 export function getNextQuotationNumber(quotations = [], dateStr) {
   const numbers = Array.isArray(quotations)
     ? quotations.map((q) => q?.quotation_number || q?.id).filter(Boolean)
@@ -44,6 +47,7 @@ export function getNextQuotationNumber(quotations = [], dateStr) {
   return getNextSequenceNumber("QUO", numbers, dateStr, 1);
 }
 
+// Generate the next sequential invoice number (INV-YYMM-NNN, starting at 101)
 export function getNextInvoiceNumber(invoices = [], dateStr, prefix = "INV") {
   const numbers = Array.isArray(invoices)
     ? invoices.map((inv) => inv?.invoice_number).filter(Boolean)
@@ -51,6 +55,7 @@ export function getNextInvoiceNumber(invoices = [], dateStr, prefix = "INV") {
   return getNextSequenceNumber(prefix, numbers, dateStr, 101);
 }
 
+// Convert a quotation number (QUO-...) into its matching invoice number (INV-...)
 export function toInvoiceNumberFromQuotation(quotationNumber, prefix = "INV") {
   const trimmed = String(quotationNumber || "").trim();
   if (!trimmed) return "";
@@ -64,6 +69,7 @@ export function toInvoiceNumberFromQuotation(quotationNumber, prefix = "INV") {
   return `${cleanPrefix}-${trimmed.replace(/^[A-Za-z]+-/, "")}`;
 }
 
+// Preset date range options for dashboard and report overview filters
 export const OVERVIEW_PERIOD_OPTIONS = [
   { label: "All Time", value: "all" },
   { label: "1 Week", value: "1w" },
@@ -72,6 +78,7 @@ export const OVERVIEW_PERIOD_OPTIONS = [
   { label: "Custom Range", value: "custom" },
 ];
 
+// Return the start-of-day cutoff Date for a preset overview period, or null for all/custom
 export function getOverviewDateCutoff(period) {
   if (!period || period === "all" || period === "custom") return null;
   const cutoff = new Date();
@@ -84,6 +91,7 @@ export function getOverviewDateCutoff(period) {
   return cutoff;
 }
 
+// Filter a list of records by preset overview period or custom start/end date bounds
 export function filterByOverviewPeriod(items, filterValue, getDateValue) {
   const list = Array.isArray(items) ? items : [];
   const period =

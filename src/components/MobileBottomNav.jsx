@@ -1,3 +1,4 @@
+// Responsive bottom navigation bar and expandable "More" sheet for mobile viewports.
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -17,11 +18,14 @@ import SignOutModal from "./SignOutModal";
 import { getAuthenticatedUser } from "../utils/authStorage";
 import "./MobileBottomNav.css";
 
+// Renders role-aware mobile quick navigation tabs, a slide-up menu, and a sign-out modal.
 export default function MobileBottomNav() {
+  // Controls the "More" navigation sheet and sign-out confirmation dialog.
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [showMobileSignOut, setShowMobileSignOut] = useState(false);
   const location = useLocation();
 
+  // Derive user role and avatar initials from stored authentication data.
   const user = getAuthenticatedUser();
   const isSuperAdmin =
     String(user?.role || "").trim().toLowerCase() === "super admin";
@@ -39,8 +43,10 @@ export default function MobileBottomNav() {
     .map((part) => part[0]?.toUpperCase())
     .join("") || (isSuperAdmin ? "SA" : "A");
 
+  // Current pathname used to highlight active navigation tabs.
   const currentPath = location.pathname;
 
+  // Render the sign-out modal, expandable options drawer, and bottom tab bar.
   return (
     <div className="qm-bottom-nav-wrap mobile-bottom-nav-wrap">
       <SignOutModal

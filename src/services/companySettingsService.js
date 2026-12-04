@@ -1,18 +1,15 @@
+// Company settings API service for profile, bank details, logo, and digital signature
 import API_BASE_URL from "./api";
 import { resolveCompanyMediaUrl } from "../hooks/useCompanyBranding";
 
-/**
- * Helper to retrieve stored auth token for requests.
- */
+// Retrieve stored auth token from localStorage or sessionStorage
 function getAuthToken() {
   return (
     localStorage.getItem("authToken") || sessionStorage.getItem("authToken")
   );
 }
 
-/**
- * Handle API JSON response or throw error.
- */
+// Parse JSON API responses and throw descriptive errors for non-OK status codes
 async function handleResponse(response) {
   const contentType = response.headers.get("content-type") || "";
   const data = contentType.includes("application/json")
@@ -30,9 +27,7 @@ async function handleResponse(response) {
   return data;
 }
 
-/**
- * Retrieve current company settings.
- */
+// Retrieve current company settings with resolved media URLs
 export async function getCompanySettings() {
   const token = getAuthToken();
   const headers = token
@@ -42,6 +37,7 @@ export async function getCompanySettings() {
       }
     : { "Content-Type": "application/json" };
 
+  // Use the authenticated endpoint when signed in, otherwise fall back to public branding
   const endpoint = token
     ? `${API_BASE_URL}/api/company-settings`
     : `${API_BASE_URL}/api/company-settings/public`;
@@ -61,9 +57,7 @@ export async function getCompanySettings() {
   };
 }
 
-/**
- * Update company profile, bank, and quotation settings.
- */
+// Update company profile, bank, and quotation settings
 export async function updateCompanySettings(settingsData) {
   const token = getAuthToken();
   if (!token) throw new Error("Authentication required to update company settings.");
@@ -79,15 +73,13 @@ export async function updateCompanySettings(settingsData) {
 
   const data = await handleResponse(response);
 
-  // Notify listeners to update sidebar, login, and header branding
+  // Notify listeners to refresh sidebar, login, and header branding
   window.dispatchEvent(new Event("company-settings-updated"));
 
   return data;
 }
 
-/**
- * Upload official company logo image.
- */
+// Upload official company logo image
 export async function uploadCompanyLogo(file) {
   const token = getAuthToken();
   if (!token) throw new Error("Authentication required to upload company logo.");
@@ -105,15 +97,13 @@ export async function uploadCompanyLogo(file) {
 
   const data = await handleResponse(response);
 
-  // Notify listeners to update logo across the whole app
+  // Notify listeners to refresh logo across the app
   window.dispatchEvent(new Event("company-settings-updated"));
 
   return data;
 }
 
-/**
- * Upload authorized digital signature image.
- */
+// Upload authorized digital signature image
 export async function uploadCompanySignature(file) {
   const token = getAuthToken();
   if (!token) throw new Error("Authentication required to upload digital signature.");
@@ -134,24 +124,20 @@ export async function uploadCompanySignature(file) {
 
   const data = await handleResponse(response);
 
-  // Notify listeners to update signature
+  // Notify listeners to refresh signature across the app
   window.dispatchEvent(new Event("company-settings-updated"));
 
   return data;
 }
 
-/**
- * Remove company logo.
- */
+// Remove the saved company logo
 export async function removeCompanyLogo() {
   const result = await updateCompanySettings({ company_logo: null });
   window.dispatchEvent(new Event("company-settings-updated"));
   return result;
 }
 
-/**
- * Remove company digital signature.
- */
+// Remove the saved company digital signature
 export async function removeCompanySignature() {
   const result = await updateCompanySettings({ company_signature: null });
   window.dispatchEvent(new Event("company-settings-updated"));

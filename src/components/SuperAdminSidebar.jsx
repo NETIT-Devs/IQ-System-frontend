@@ -1,3 +1,4 @@
+// Sidebar navigation component for super admin users with main and administration menus.
 import { useState } from "react";
 import {
   BarChart3,
@@ -17,6 +18,7 @@ import { NavLink } from "react-router-dom";
 import SignOutModal from "./SignOutModal";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 
+// Primary operational routes in the super admin sidebar.
 const mainNavigation = [
   { label: "Overview", icon: LayoutDashboard, path: "/super-admin-dashboard", isBuilt: true },
   { label: "Customers", icon: UserRound, path: "/super-admin/customers", isBuilt: true },
@@ -30,6 +32,7 @@ const mainNavigation = [
   },
 ];
 
+// System administration routes restricted to super admins.
 const adminNavigation = [
   { label: "User Management", icon: Users, path: "/super-admin/users", isBuilt: true },
   {
@@ -52,10 +55,14 @@ const adminNavigation = [
   },
 ];
 
+// Renders the branded super admin sidebar, navigation sections, profile summary, and sign-out modal.
 export default function SuperAdminSidebar({ isOpen, onClose }) {
+  // Controls visibility of the sign-out confirmation modal.
   const [showSignOutModal, setShowSignOutModal] = useState(false);
+  // Loads dynamic company logo and name for the sidebar header.
   const { logoUrl, companyName } = useCompanyBranding();
 
+  // Clears stored authentication credentials and navigates back to the login screen.
   function handleConfirmSignOut() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("authUser");
@@ -64,6 +71,7 @@ export default function SuperAdminSidebar({ isOpen, onClose }) {
     window.location.assign("/login");
   }
 
+  // Maps a navigation item list into active NavLink entries or disabled placeholders.
   function renderNavigation(items) {
     return items.map(({ label, icon: Icon, path, isBuilt }) => {
       if (!isBuilt) {
@@ -108,6 +116,7 @@ export default function SuperAdminSidebar({ isOpen, onClose }) {
     });
   }
 
+  // Render the sign-out modal, mobile backdrop overlay, and super admin sidebar drawer.
   return (
     <>
       <SignOutModal

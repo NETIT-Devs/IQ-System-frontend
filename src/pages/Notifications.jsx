@@ -1,3 +1,4 @@
+// Notifications page displaying system alerts, approvals, and quotation updates
 import { useEffect, useState } from "react";
 import { Bell, CheckCircle2, Clock, XCircle, Info, RefreshCw } from "lucide-react";
 import {
@@ -12,27 +13,32 @@ import ThemeToggle from "../components/ThemeToggle";
 export default function Notifications() {
   const navigate = useNavigate();
   const user = getAuthenticatedUser();
+  // Determine whether the current user has Super Admin privileges
   const isSuperAdmin = String(user?.role || "").trim().toLowerCase() === "super admin";
 
+  // Notification list and loading state
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Fetch all notifications from the backend service
   const fetchNotifs = async () => {
     setLoading(true);
     try {
       const data = await getNotifications();
       setNotifications(Array.isArray(data) ? data : []);
     } catch {
-      // ignore
+      // Silently ignore fetch errors and preserve existing state
     } finally {
       setLoading(false);
     }
   };
 
+  // Load notifications on initial mount
   useEffect(() => {
     fetchNotifs();
   }, []);
 
+  // Mark an unread notification as read and navigate to its referenced page
   const handleItemClick = async (notif) => {
     if (!notif.is_read) {
       await markNotificationRead(notif.notification_id);
@@ -54,11 +60,13 @@ export default function Notifications() {
     }
   };
 
+  // Mark every notification as read in the backend and local state
   const handleMarkAll = async () => {
     await markAllNotificationsRead();
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: 1 })));
   };
 
+  // Render notifications header actions and list items
   return (
     <main style={{ padding: "24px", maxWidth: "800px", margin: "0 auto", color: "#0f172a" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>

@@ -1,7 +1,9 @@
+// Dropdown period selector with preset timeframes and an inline custom date range picker.
 import { useEffect, useRef, useState } from "react";
 import { Calendar, Check, ChevronDown } from "lucide-react";
 import { OVERVIEW_PERIOD_OPTIONS } from "../utils/formatters";
 
+// Indicator dot colors assigned to each period option.
 const PERIOD_DOT_COLORS = {
   all: "#64748b",
   "1w": "#0ea5e9",
@@ -10,10 +12,12 @@ const PERIOD_DOT_COLORS = {
   custom: "#0f766e",
 };
 
+// Preset period options shown above the custom range toggle.
 const PRESET_PERIOD_OPTIONS = OVERVIEW_PERIOD_OPTIONS.filter(
   (opt) => opt.value !== "custom"
 );
 
+// Formats an ISO date string into a compact day-month label for the button summary.
 function formatShortDate(dateStr) {
   if (!dateStr) return "";
   try {
@@ -28,10 +32,12 @@ function formatShortDate(dateStr) {
   }
 }
 
+// Renders the overview timeframe filter control and emits updated period/date selections.
 export default function OverviewPeriodFilter({
   value = { period: "all", startDate: "", endDate: "" },
   onChange,
 }) {
+  // Normalize string or object prop values into a consistent filter shape.
   const normalizedValue =
     typeof value === "string"
       ? { period: value, startDate: "", endDate: "" }
@@ -41,6 +47,7 @@ export default function OverviewPeriodFilter({
         endDate: value?.endDate || "",
       };
 
+  // Dropdown visibility, custom range form inputs, validation error, and container ref.
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
   const [customExpanded, setCustomExpanded] = useState(
     normalizedValue.period === "custom"
@@ -50,6 +57,7 @@ export default function OverviewPeriodFilter({
   const [customError, setCustomError] = useState("");
   const containerRef = useRef(null);
 
+  // Closes the period menu when clicking outside or pressing Escape.
   useEffect(() => {
     if (!periodMenuOpen) return;
 
@@ -75,6 +83,7 @@ export default function OverviewPeriodFilter({
     };
   }, [periodMenuOpen]);
 
+  // Handles selecting a preset timeframe or toggling the custom range form.
   function handleOptionClick(periodValue) {
     setCustomError("");
     if (periodValue === "custom") {
@@ -89,6 +98,7 @@ export default function OverviewPeriodFilter({
     onChange?.({ period: periodValue, startDate: "", endDate: "" });
   }
 
+  // Validates and applies the custom start/end date filter.
   function handleApplyCustom(e) {
     e.preventDefault();
     if (!draftStart && !draftEnd) {
@@ -108,6 +118,7 @@ export default function OverviewPeriodFilter({
     setPeriodMenuOpen(false);
   }
 
+  // Resets the custom range back to the "all" period option.
   function handleClearCustom() {
     setDraftStart("");
     setDraftEnd("");
@@ -117,6 +128,7 @@ export default function OverviewPeriodFilter({
     onChange?.({ period: "all", startDate: "", endDate: "" });
   }
 
+  // Build the active button label for either a custom date range or preset period.
   let customLabel = "Custom Range";
   if (normalizedValue.period === "custom") {
     if (normalizedValue.startDate && normalizedValue.endDate) {
@@ -140,6 +152,7 @@ export default function OverviewPeriodFilter({
         ? activePeriodOption.label
         : "All Time";
 
+  // Render the filter trigger button and dropdown list.
   return (
     <div className="sa-period-filter" ref={containerRef}>
       <div

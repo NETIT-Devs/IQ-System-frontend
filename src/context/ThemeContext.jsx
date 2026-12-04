@@ -1,8 +1,12 @@
+// Theme context and provider managing light/dark mode state and persistence
 import { createContext, useContext, useEffect, useState } from "react";
 
+// Shared React context for theme state and controls
 const ThemeContext = createContext();
 
+// Provide theme state and toggle helpers to descendant components
 export function ThemeProvider({ children }) {
+  // Initialize theme from localStorage or the user's system color-scheme preference
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem("iq_theme");
@@ -18,6 +22,7 @@ export function ThemeProvider({ children }) {
     return "light";
   });
 
+  // Sync the active theme to the document root attributes, class list, and localStorage
   useEffect(() => {
     try {
       const root = document.documentElement;
@@ -33,6 +38,7 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
+  // Switch between dark and light themes
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
@@ -44,6 +50,7 @@ export function ThemeProvider({ children }) {
   );
 }
 
+// Hook to consume the current theme and toggle helpers
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {

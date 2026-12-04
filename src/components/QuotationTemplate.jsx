@@ -1,3 +1,4 @@
+// Printable and previewable quotation proposal document template component.
 import "./QuotationTemplate.css";
 import API_BASE_URL from "../services/api";
 import {
@@ -31,7 +32,7 @@ const formatMoney = (value, currency = "LKR") => {
   })}`;
 };
 
-// Format numeric amount only for clean column alignment
+// Format numeric amount only for clean column alignment.
 const formatAmountOnly = (value) => {
   const amount = Number(value ?? 0);
   return amount.toLocaleString("en-US", {
@@ -46,11 +47,13 @@ const displayValue = (value) =>
     ? value
     : "—";
 
+// Renders a formatted quotation document with project scope, pricing table, payment terms, and signature.
 export default function QuotationTemplate({
   quotation = {},
   company = {},
   signature = null,
 }) {
+  // Normalize quotation line items and currency defaults.
   const items = Array.isArray(quotation.items)
     ? quotation.items
     : Array.isArray(quotation.services)
@@ -59,6 +62,7 @@ export default function QuotationTemplate({
 
   const currency = quotation.currency || "LKR";
 
+  // Compute subtotal, tax, discount, grand total, advance payment, and remaining balance.
   const subtotal =
     quotation.subtotal ??
     items.reduce(
@@ -86,6 +90,7 @@ export default function QuotationTemplate({
 
   const remainingBalance = Math.max(0, grandTotal - advancePrice);
 
+  // Resolves relative company logo and signature paths against the API origin.
   const resolveUrl = (url) => {
     if (!url || typeof url !== "string") return "";
     if (
@@ -99,6 +104,7 @@ export default function QuotationTemplate({
     return `${API_BASE_URL}${clean}`;
   };
 
+  // Resolve branding image URLs from company settings and optional signature override.
   const companyLogo = resolveUrl(
     company.logo_url ||
     company.logo ||
@@ -113,6 +119,7 @@ export default function QuotationTemplate({
     ""
   );
 
+  // Render the full quotation proposal layout.
   return (
     <article className="quotation-document">
       {/* Company header */}

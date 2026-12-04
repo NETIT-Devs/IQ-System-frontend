@@ -1,3 +1,4 @@
+// PDF generation utilities for A4 Quotation and Invoice documents using jsPDF and AutoTable
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import API_BASE_URL from "../services/api";
@@ -8,6 +9,7 @@ import {
   getAdditionalItemCustomText,
 } from "./deliverablesFormatter";
 
+// Shared RGB color palette for PDF headings, borders, and body text
 const COLORS = {
   navy: [15, 34, 64],          // Executive Deep Navy (#0F2240)
   navyDark: [10, 24, 46],      // Ultra Navy (#0A182E)
@@ -19,17 +21,21 @@ const COLORS = {
   white: [255, 255, 255],
 };
 
+// Standard A4 page margins and reserved footer height (in millimeters)
 const PAGE_MARGIN = 14;
 const FOOTER_SPACE = 14;
 
+// Return a trimmed string or empty string for nullish values
 const valueOrEmpty = (value) =>
   value === undefined || value === null ? "" : String(value).trim();
 
+// Safely coerce a value to a finite number, defaulting to 0
 const numericValue = (value) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+// Format a date value as DD Mon YYYY for quotation PDFs
 function formatDate(value) {
   if (!value) return "Not specified";
 
@@ -43,6 +49,7 @@ function formatDate(value) {
   });
 }
 
+// Format a numeric amount with currency prefix and two decimal places
 function formatMoney(value, currency) {
   return `${currency} ${numericValue(value).toLocaleString("en-US", {
     minimumFractionDigits: 2,
@@ -50,6 +57,7 @@ function formatMoney(value, currency) {
   })}`;
 }
 
+// Resolve the first available image URL or data URI from company metadata keys
 function resolveImageSource(company, keys) {
   for (const key of keys) {
     const val = company?.[key];
@@ -125,6 +133,7 @@ async function loadImageData(source, description) {
   });
 }
 
+// Draw an image centered and aspect-ratio constrained inside a bounding box
 function containImage(doc, imageData, x, y, maxWidth, maxHeight) {
   if (!imageData) return;
 
@@ -149,6 +158,7 @@ function containImage(doc, imageData, x, y, maxWidth, maxHeight) {
   }
 }
 
+// Build formatted table cell values for a single quotation line item
 function itemValues(item, index, currency) {
   const price = numericValue(item.unit_price ?? item.Price ?? item.price);
   const taxRate = numericValue(item.tax_rate ?? item.taxRate);
@@ -307,6 +317,7 @@ function drawCustomTemplateSections(doc, customSections, startY, margin, content
   return currentY;
 }
 
+// Render page footers with quotation number and page count across all pages
 function drawFooter(doc, quotationNumber) {
   const pageCount = doc.internal.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -1211,7 +1222,7 @@ export async function createQuotationPdfDoc(
   const ptBoxY = sectionStartY + 5.8;
   const ptBoxHeight = 31.0; // Spacious, generous padding
 
-  // Box background: "white walata huru laaaa blue"
+  // Soft blue-tinted card background
   doc.setFillColor(248, 250, 254);
   doc.setDrawColor(226, 232, 240);
   doc.setLineWidth(0.2);
@@ -1343,13 +1354,13 @@ export async function createQuotationPdfDoc(
 
   // 3. TERMS & CONDITIONS (Directly below Payment Terms on the left side)
   const termsText = valueOrEmpty(
-    quotation.terms_and_conditions || quotation.terms || mergedCompany.default_terms_and_conditions
+    mergedCompany.default_terms_and_conditions || quotation.terms_and_conditions || quotation.terms
   );
 
   const sectionStartPage = doc.internal.getCurrentPageInfo().pageNumber;
 
   if (termsText) {
-    // Increased gap between Payment Terms box and Terms & Conditions
+    // Vertical spacing between Payment Terms box and Terms & Conditions
     leftEndY += 9.5;
 
     // Check if there is enough space for the heading + at least 2 lines of text (approx 16mm)
@@ -1440,7 +1451,7 @@ export async function createQuotationPdfDoc(
     doc.setFontSize(8.8);
     doc.setTextColor(...COLORS.navy);
     doc.text(thankYouTitle, PAGE_MARGIN, y);
-    y += 6.5; // Gap between "Thank You" title and paragraph slightly increased
+    y += 6.5; // Vertical spacing between "Thank You" title and message body
 
     if (thankYouMessage) {
       doc.setFont("helvetica", "normal");
@@ -1461,7 +1472,7 @@ export async function createQuotationPdfDoc(
       doc.addPage();
       y = PAGE_MARGIN + 5;
     }
-    y += 5.0; // Increased gap between Thank You paragraph and Prepared by section
+    y += 5.0; // Vertical spacing between Thank You paragraph and Prepared by section
 
     // Row 1: "Prepared by:" in black bold
     doc.setFont("helvetica", "bold");
@@ -1516,7 +1527,7 @@ export async function createQuotationPdfDoc(
   // 3) Signature section below Prepared by with CEO Name and Designation (Left-aligned, text centered to signature)
   const hasSignatureBlock = Boolean(signatureData || ceoName);
   if (hasSignatureBlock) {
-    y += 8.5; // Increased gap between Prepared by / Services and Signature block
+    y += 8.5; // Vertical spacing between Prepared by section and Signature block
     if (y + 32.0 > pageBottom) {
       doc.addPage();
       y = PAGE_MARGIN + 5;
@@ -1616,6 +1627,7 @@ export async function openQuotationPdf(
   return URL.createObjectURL(blob);
 }
 
+// Format a date string as DD Mon YYYY for invoice PDFs without timezone drift
 function formatInvoiceDate(value) {
   if (!value) return "Not specified";
   const str = String(value).trim();
@@ -1630,6 +1642,7 @@ function formatInvoiceDate(value) {
   });
 }
 
+// Render page footers with company name, invoice number, and page count
 function drawInvoiceFooter(doc, invoiceNumber, companyName) {
   const pageCount = doc.internal.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -1711,6 +1724,7 @@ function createBankIconImage(color = "#1c56db") {
   }
 }
 
+// Vector fallback drawing a simplified bank icon directly onto the PDF
 function drawBankIconVector(doc, x, y, size = 4.2) {
   try {
     doc.setFillColor(28, 86, 219); // Professional Accent Blue (#1C56DB)

@@ -1,8 +1,11 @@
+// Confirmation modal dialog displayed before signing the user out.
 import { useEffect } from "react";
 import { LogOut, X } from "lucide-react";
 import "./SignOutModal.css";
 
+// Renders an accessible sign-out prompt with Escape-key and backdrop dismissal.
 export default function SignOutModal({ isOpen, onClose, onConfirm }) {
+  // Closes the modal when the user presses the Escape key while open.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -16,8 +19,10 @@ export default function SignOutModal({ isOpen, onClose, onConfirm }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Do not render when the modal is closed.
   if (!isOpen) return null;
 
+  // Render the sign-out confirmation overlay and action buttons.
   return (
     <div
       className="signout-modal-overlay"

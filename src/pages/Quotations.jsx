@@ -51,6 +51,7 @@ import { getNextQuotationNumber } from "../utils/formatters";
 import { useCompanyBranding } from "../hooks/useCompanyBranding";
 import "./Quotations.css";
 
+// Status filter dropdown options including system and customer response states
 const statusOptions = [
   { label: "All Status", value: "All Statuses", color: "#64748b" },
   { label: "Draft", value: "Draft", color: "#d97706" },
@@ -62,12 +63,14 @@ const statusOptions = [
   { label: "Customer Rejected", value: "Customer Rejected", color: "#b91c1c" },
 ];
 
+// Subset of status filter values that filter against customer_status instead of system status
 const CUSTOMER_STATUS_FILTER_VALUES = new Set([
   "Customer Accepted",
   "Sent to Customer",
   "Customer Rejected",
 ]);
 
+// Normalize raw backend customer_status strings into canonical filter labels
 function getNormalizedCustomerStatus(quotation) {
   const cs = String(quotation?.customer_status || "").trim().toLowerCase();
   if (cs === "customer accepted" || cs === "accepted") return "Customer Accepted";
@@ -76,6 +79,7 @@ function getNormalizedCustomerStatus(quotation) {
   return "";
 }
 
+// Preset date range filter options
 const dateOptions = [
   { label: "All time", value: "all", desc: "Show complete history" },
   { label: "Last 1 week", value: "week", desc: "Past 7 days" },
@@ -106,6 +110,7 @@ function toLocalDateStr(value) {
   return `${y}-${m}-${d}`;
 }
 
+// Resolve the effective issued date, preferring the later creation date when backdated
 function resolveIssuedDate(q) {
   const qDate = toLocalDateStr(q?.quotation_date);
   const cDate = toLocalDateStr(q?.created_at || q?.createdAt);
@@ -221,6 +226,7 @@ export default function Quotations() {
   const customDropdownRef = useRef(null);
   const statusDropdownRef = useRef(null);
 
+  // Close open filter dropdowns on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(event) {
       if (dateDropdownRef.current && !dateDropdownRef.current.contains(event.target)) {
@@ -315,6 +321,7 @@ export default function Quotations() {
     }
   }
 
+  // Load quotations on initial component mount
   useEffect(() => {
     Promise.resolve().then(loadQuotations);
   }, []);
@@ -415,6 +422,7 @@ export default function Quotations() {
     });
   }, [quotations, searchTerm, dateRange, customRange, statusFilter]);
 
+  // Validate and apply the custom start/end date range filter
   function handleApplyCustomRange(e) {
     e.preventDefault();
     if (!draftCustomStart && !draftCustomEnd) {
@@ -431,6 +439,7 @@ export default function Quotations() {
     setCustomDropdownOpen(false);
   }
 
+  // Clear custom date range inputs and active filter state
   function handleResetCustomRange() {
     setDraftCustomStart("");
     setDraftCustomEnd("");
@@ -694,6 +703,7 @@ export default function Quotations() {
     }
   }
 
+  // Close delete confirmation modal unless a deletion request is in progress
   function handleCancelDelete() {
     if (isDeleting) return;
     setQuotationToDelete(null);
@@ -732,6 +742,7 @@ export default function Quotations() {
     },
   ];
 
+  // Render full-page quotation form when creating, editing, or duplicating
   if (showFormModal) {
     return (
       <QuotationForm
@@ -805,6 +816,7 @@ export default function Quotations() {
     );
   }
 
+  // Render quotations list, filters, table/mobile cards, and modals
   return (
     <div className="quotation-app">
       <div className="quotation-main">

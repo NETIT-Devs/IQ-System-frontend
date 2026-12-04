@@ -1,6 +1,8 @@
+// Printable and previewable invoice document template component.
 import "./InvoiceTemplate.css";
 import API_BASE_URL from "../services/api";
 
+// Formats a date value into a short day-month-year display string.
 const formatDate = (value) => {
   if (!value) return "—";
   const str = String(value).trim();
@@ -15,6 +17,7 @@ const formatDate = (value) => {
   });
 };
 
+// Formats a numeric monetary amount with currency prefix and two decimal places.
 const formatMoney = (value, currency = "LKR") => {
   const amount = Number(value ?? 0);
   const safe = Number.isFinite(amount) ? amount : 0;
@@ -25,17 +28,21 @@ const formatMoney = (value, currency = "LKR") => {
   })}`;
 };
 
+// Returns a fallback em-dash when a display value is missing or empty.
 const displayValue = (value) =>
   value !== undefined && value !== null && value !== "" ? value : "—";
 
+// Renders a formatted invoice sheet using invoice, company, and optional signature data.
 export default function InvoiceTemplate({
   invoice = {},
   company = {},
   signature = null,
 }) {
+  // Normalize line items and currency defaults.
   const items = Array.isArray(invoice.items) ? invoice.items : [];
   const currency = invoice.currency || "LKR";
 
+  // Derive subtotal, tax, grand total, paid amount, and balance due with fallbacks.
   const subtotal =
     invoice.subtotal !== undefined && invoice.subtotal !== null
       ? Number(invoice.subtotal) || 0
@@ -59,6 +66,7 @@ export default function InvoiceTemplate({
     Number(invoice.balance_due ?? grandTotal - amountPaid)
   );
 
+  // Determine the display status label and CSS slug from invoice status or balances.
   const rawStatus = String(invoice.status || "").trim();
   const statusLabel =
     rawStatus ||
@@ -69,6 +77,7 @@ export default function InvoiceTemplate({
       : "Unpaid");
   const statusSlug = statusLabel.toLowerCase().replace(/\s+/g, "-");
 
+  // Resolves relative asset paths against the backend API origin.
   const resolveUrl = (url) => {
     if (!url || typeof url !== "string") return "";
     if (
@@ -83,6 +92,7 @@ export default function InvoiceTemplate({
     return `${API_BASE_URL}${clean}`;
   };
 
+  // Resolve company branding images and contact fields.
   const companyLogo = resolveUrl(
     company.logo_url || company.logo || company.company_logo || ""
   );
@@ -101,6 +111,7 @@ export default function InvoiceTemplate({
   const companyEmail = company.email || company.email_address || "";
   const companyWebsite = company.website || "";
 
+  // Resolve client billing details from flat or nested invoice fields.
   const clientName =
     invoice.customer_name ||
     invoice.client_name ||
@@ -114,6 +125,7 @@ export default function InvoiceTemplate({
   const clientPhone =
     invoice.phone || invoice.customer_phone || invoice.customer?.phone || "";
 
+  // Render the full invoice document layout.
   return (
     <article className="invoice-document">
       {/* Company & Invoice Header */}

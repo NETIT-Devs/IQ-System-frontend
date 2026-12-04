@@ -1,3 +1,4 @@
+// Application root router defining public, Admin, Super Admin, and shared routes
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AdminLayout from "./layouts/AdminLayout";
@@ -22,9 +23,11 @@ import CompanySettings from "./pages/CompanySettings";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { getAuthenticatedUser } from "./utils/authStorage";
 
+// Redirect unknown routes to the authenticated user's dashboard or the login page
 function FallbackRedirect() {
   const user = getAuthenticatedUser();
   if (user) {
+    // Normalize the role name to choose the default landing dashboard
     const role = String(user.role || "").trim().toLowerCase();
     const destination =
       role === "super admin"
@@ -35,6 +38,7 @@ function FallbackRedirect() {
   return <Navigate to="/login" replace />;
 }
 
+// Root component configuring role-protected application routes
 export default function App() {
   return (
     <BrowserRouter>

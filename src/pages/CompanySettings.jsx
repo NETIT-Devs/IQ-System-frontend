@@ -1,3 +1,4 @@
+// Company Settings page for managing branding, bank details, digital signature, quotation templates, service catalog, and invoice defaults.
 import MobileBottomNav from "../components/MobileBottomNav";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -65,6 +66,7 @@ function formatTermsAndConditionsLines(terms) {
   return text.trim();
 }
 
+// Main CompanySettings page component
 export default function CompanySettings() {
   const { openSidebar } = useOutletContext?.() || {};
 
@@ -334,6 +336,7 @@ export default function CompanySettings() {
     }
   }
 
+  // Load company settings and service catalog on initial mount
   useEffect(() => {
     loadSettings();
     loadServices();

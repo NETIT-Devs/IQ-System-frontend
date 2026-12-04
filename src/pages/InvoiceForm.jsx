@@ -1,3 +1,4 @@
+// Invoice creation and editing form supporting quotation linking, line items, validation, submission, and PDF download.
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   X,
@@ -41,6 +42,7 @@ import {
 import { downloadInvoicePdf } from "../utils/pdfGenerator";
 import "./InvoiceForm.css";
 
+// Convert an ISO YYYY-MM-DD date string to MM/DD/YYYY display format
 function toDisplayMmDdYyyy(isoStr) {
   if (!isoStr) return "";
   const clean = String(isoStr).slice(0, 10);
@@ -49,6 +51,7 @@ function toDisplayMmDdYyyy(isoStr) {
   return `${m[2]}/${m[3]}/${m[1]}`;
 }
 
+// Auto-format manual due date typing into MM/DD/YYYY mask
 function formatDueDateInput(rawValue, prevValue = "") {
   const raw = String(rawValue || "");
   if (
@@ -100,6 +103,7 @@ function formatDueDateInput(rawValue, prevValue = "") {
   return `${mm}/${dd}/${yyyy}`;
 }
 
+// Parse MM/DD/YYYY or YYYY-MM-DD due date input into a validated ISO date string
 function parseDueDateToIso(val) {
   const s = String(val || "").trim();
   if (!s) return "";
@@ -162,6 +166,7 @@ function isPhoneMatch(phone1, phone2) {
   return false;
 }
 
+// Extract advance payment amount from a quotation object, local storage, payments, or notes
 function extractQuotationAdvancePrice(q) {
   if (!q) return 0;
   // 1. Direct advance fields on quotation object
@@ -222,6 +227,7 @@ function extractQuotationAdvancePrice(q) {
   return 0;
 }
 
+// Main InvoiceForm component (renders as a full page or modal dialog)
 export default function InvoiceForm({
   initialData,
   invoiceToEdit,
@@ -799,6 +805,7 @@ export default function InvoiceForm({
         ? "Partial"
         : "Unpaid";
 
+  // Validate required customer, item, invoice number, and date fields before saving or downloading
   function validateRequiredFields(isDownload = false) {
     const errors = {};
     let firstErrorMsg = "";
@@ -1094,6 +1101,7 @@ export default function InvoiceForm({
     }
   }
 
+  // Generate and download a live preview PDF of the current invoice form data
   async function handleDownloadPdf() {
     if (!canDownloadPdf) return;
     if (!validateRequiredFields(true)) {
@@ -1963,6 +1971,7 @@ export default function InvoiceForm({
     </div>
   );
 
+  // Render as standalone full-page view when asPage is enabled
   if (asPage) {
     return (
       <div className="inv-form-page">

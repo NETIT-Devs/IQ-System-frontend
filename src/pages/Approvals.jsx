@@ -1,3 +1,4 @@
+// Review & Approvals page for Super Admins to approve or reject admin-submitted quotations, invoices, and payments.
 import MobileBottomNav from "../components/MobileBottomNav";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext, useLocation } from "react-router-dom";
@@ -50,6 +51,7 @@ import QuotationDetails from "./QuotationDetails";
 import InvoiceDetails from "./InvoiceDetails";
 import "./Approvals.css";
 
+// Format numeric values as localized currency strings
 function formatCurrency(amount, currency = "LKR") {
   if (amount === null || amount === undefined || amount === "") {
     return "—";
@@ -65,6 +67,7 @@ function formatCurrency(amount, currency = "LKR") {
   }).format(number);
 }
 
+// Format date strings into DD Mon YYYY display format
 function formatDate(date) {
   if (!date) return "—";
 
@@ -78,6 +81,7 @@ function formatDate(date) {
   });
 }
 
+// Determine whether a record was created directly by a Super Admin
 function isSuperCreatorItem(item, currentUserId = null) {
   const role = String(
     item?.created_by_role || item?.creator_role || item?.creatorRole || ""
@@ -103,6 +107,7 @@ function isSuperCreatorItem(item, currentUserId = null) {
   return false;
 }
 
+// Classify a quotation into its approval review bucket
 function getQuotationStatusCategory(quotation, currentUserId = null) {
   if (isSuperCreatorItem(quotation, currentUserId)) {
     return "super_admin";
@@ -128,6 +133,7 @@ function getQuotationStatusCategory(quotation, currentUserId = null) {
   return "draft";
 }
 
+// Classify an invoice into its approval review bucket
 function getInvoiceStatusCategory(invoice, currentUserId = null) {
   if (isSuperCreatorItem(invoice, currentUserId)) {
     return "super_admin";
@@ -175,6 +181,7 @@ function SummaryCard({ label, value, icon, note, tone = "blue", active = false, 
   );
 }
 
+// Main Approvals page component
 export default function Approvals() {
   const { openSidebar } = useOutletContext() || {};
   const location = useLocation();
@@ -270,6 +277,7 @@ export default function Approvals() {
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectionError, setRejectionError] = useState("");
 
+  // Fetch quotations, notifications, invoices, and pending payments from the backend
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -561,7 +569,7 @@ export default function Approvals() {
     }
   }, [invoiceStatusFilter, filteredInvoices.length]);
 
-  // Approve Invoice handler
+  // Overall counts for Payment summary cards
   const paymentStats = useMemo(() => {
     let pending = 0;
     let approved = 0;
@@ -642,6 +650,7 @@ export default function Approvals() {
     }
   }, [paymentStatusFilter, filteredPayments.length]);
 
+  // Open payment approval confirmation modal
   const handleApprovePayment = (payment) => {
     if (!isSuperAdmin) {
       setFeedback("Only Super Admin can authorize payment approvals.");
@@ -738,6 +747,7 @@ export default function Approvals() {
     }
   };
 
+  // Open invoice approval confirmation modal
   const handleApproveInvoice = (invoice) => {
     if (!isSuperAdmin) {
       setFeedback("Only Super Admin can authorize invoice approvals.");
